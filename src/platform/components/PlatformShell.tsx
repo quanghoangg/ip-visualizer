@@ -91,12 +91,25 @@ export function PlatformShell({
           </nav>
 
           <div className="flex items-center gap-2">
-            {/* Layout switcher: Split 50/50 vs Classic v1 */}
+            {/* Layout switcher: Single column (default) vs Split 50/50 */}
             <div
               className="flex items-center rounded-lg border border-[#D2C8B8] bg-[#E5DFD4] p-0.5"
               role="group"
               aria-label="Layout mode"
             >
+              <button
+                type="button"
+                onClick={() => onChangeLayoutMode('single')}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
+                  layoutMode === 'single'
+                    ? 'bg-[#F3EFE8] text-orange-800 shadow-xs border border-orange-300'
+                    : 'text-stone-600 hover:text-stone-900 border border-transparent'
+                }`}
+                title={locale === 'vi' ? '1 cột dọc full màn hình (RTL → Sóng → Thanh ghi/Code)' : 'Single column (RTL → Waveform → Registers/Code)'}
+              >
+                <LayoutPanelTop className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{locale === 'vi' ? '1 cột' : 'Single'}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => onChangeLayoutMode('split')}
@@ -109,19 +122,6 @@ export function PlatformShell({
               >
                 <Columns2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{locale === 'vi' ? 'Chia đôi' : 'Split'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeLayoutMode('classic')}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
-                  layoutMode === 'classic'
-                    ? 'bg-[#F3EFE8] text-orange-800 shadow-xs border border-orange-300'
-                    : 'text-stone-600 hover:text-stone-900 border border-transparent'
-                }`}
-                title={locale === 'vi' ? 'Bản gốc 1 màn hình (Struct + RTL → Sóng → Code)' : 'Classic layout (Struct + RTL → Waveform → Code)'}
-              >
-                <LayoutPanelTop className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{locale === 'vi' ? 'Bản gốc' : 'Classic'}</span>
               </button>
             </div>
 

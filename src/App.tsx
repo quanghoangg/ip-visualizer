@@ -5,16 +5,16 @@ import type { LayoutMode } from './platform/types';
 import { IP_REGISTRY } from './ips/registry';
 import { UartVisualizer } from './ips/uart/UartVisualizer';
 
-const LAYOUT_STORAGE_KEY = 'ip-visualizer:layout';
+const LAYOUT_STORAGE_KEY = 'ip-visualizer:layout-v2';
 
 function readInitialLayout(): LayoutMode {
   try {
     const saved = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
-    if (saved === 'split' || saved === 'classic') return saved;
+    if (saved === 'single' || saved === 'split') return saved;
   } catch {
     // Ignore storage access errors in restricted contexts
   }
-  return 'split';
+  return 'single';
 }
 
 export function App() {
