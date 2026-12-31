@@ -27,7 +27,7 @@ export function PlatformShell({
   return (
     <div className="min-h-screen flex flex-col bg-[#EAE4DA] text-stone-900">
       <header className="sticky top-0 z-40 border-b border-[#D2C8B8] bg-[#F3EFE8]/95 backdrop-blur-md">
-        <div className="mx-auto max-w-[1720px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mx-auto w-full max-w-[1920px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white shadow-sm shadow-orange-600/25">
               <Cpu className="h-5 w-5" />
@@ -131,12 +131,12 @@ export function PlatformShell({
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-[1720px] px-4 py-3.5 space-y-3.5">
+      <main className="flex-1 mx-auto w-full max-w-[1920px] px-4 py-3.5 space-y-3.5">
         {children}
       </main>
 
       <footer className="border-t border-[#D2C8B8] bg-[#F3EFE8]/90 py-3 px-4">
-        <div className="mx-auto max-w-[1720px] flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
+        <div className="mx-auto w-full max-w-[1920px] flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
           <span>{tr(PLATFORM_STRINGS.footerNote, locale)}</span>
           <span className="font-mono">{tr(PLATFORM_STRINGS.keyboardHint, locale)}</span>
         </div>

@@ -134,9 +134,9 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
         }}
       />
 
-      {/* 2-Column Split Workbench */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div className="xl:col-span-7 space-y-4">
+      {/* 50/50 Split Workbench (activates at >=1024px) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div className="min-w-0 space-y-4">
           <UartRtlDiagram
             snapshot={snapshot}
             dataBits={config.dataBits}
@@ -155,7 +155,7 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
           />
         </div>
 
-        <aside className="xl:col-span-5 xl:sticky xl:top-[222px] rounded-xl border border-[#D2C8B8] bg-[#F3EFE8] shadow-xs overflow-hidden">
+        <aside className="min-w-0 lg:sticky lg:top-[220px] rounded-xl border border-[#D2C8B8] bg-[#F3EFE8] shadow-xs overflow-hidden">
           <div className="flex items-center border-b border-[#D2C8B8] bg-[#E5DFD4]/85 px-2.5 pt-2 gap-1">
             <button
               type="button"

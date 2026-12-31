@@ -14,7 +14,7 @@ interface UartWaveformProps {
 }
 
 const SVG_W = 1040;
-const LABEL_W = 132;
+const LABEL_W = 138;
 const PLOT_W = SVG_W - LABEL_W - 14;
 const ROW_H = 34;
 const TOP_PAD = 28;
@@ -26,7 +26,7 @@ interface TrackDef {
   valueOf: (s: UartSnapshot) => 0 | 1;
 }
 
-const TRACKS: TrackDef[] = [
+const SIGNAL_TRACKS: TrackDef[] = [
   { id: 'tx_o', label: 'tx_o', color: '#c2410c', valueOf: (s) => s.line.txLevel },
   { id: 'rx_i', label: 'rx_i (wire)', color: '#047857', valueOf: (s) => s.line.rxLevel },
   { id: 'rx_sync', label: 'rx_sync_q[1]', color: '#6d28d9', valueOf: (s) => s.rx.syncFF2 },
@@ -35,6 +35,10 @@ const TRACKS: TrackDef[] = [
   { id: 'rxne', label: 'SR.RXNE', color: '#0f766e', valueOf: (s) => ((s.regs.SR & UART_SR_RXNE) ? 1 : 0) },
   { id: 'irq', label: 'irq_o', color: '#b45309', valueOf: (s) => s.irq },
 ];
+
+// Rows 0 and 1 are clock tracks: baud_clk (1x) and tick_16x
+const CLOCK_ROW_COUNT = 2;
+const RX_SYNC_ROW_IDX = CLOCK_ROW_COUNT + 2;
 
 export function UartWaveform({
   snapshots,
@@ -45,7 +49,17 @@ export function UartWaveform({
 }: UartWaveformProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const total = Math.max(1, snapshots.length - 1);
+  const totalRows = CLOCK_ROW_COUNT + SIGNAL_TRACKS.length;
   const xFor = (t: number) => LABEL_W + (t / total) * PLOT_W;
+
+  const startPhase = phases.find((p) => p.id === 'start');
+  const startTickRef = startPhase ? startPhase.startTick : 0;
+
+  const baudClkAt = (i: number): 0 | 1 => {
+    if (!snapshots[i].baudGen.enabled) return 0;
+    const mod = (((i - startTickRef) % 16) + 16) % 16;
+    return mod < 8 ? 1 : 0;
+  };
 
   const handlePointer = (e: MouseEvent<SVGSVGElement>) => {
     const svg = svgRef.current;
@@ -57,19 +71,18 @@ export function UartWaveform({
     onSeek(Math.max(0, Math.min(snapshots.length - 1, nextTick)));
   };
 
-  const buildPath = (track: TrackDef, rowIdx: number) => {
+  const buildSignalPath = (valueFn: (i: number) => 0 | 1, rowIdx: number) => {
     const baseY = TOP_PAD + rowIdx * ROW_H;
     const yHi = baseY + 7;
     const yLo = baseY + ROW_H - 7;
     let d = '';
     for (let i = 0; i < snapshots.length; i++) {
-      const v = track.valueOf(snapshots[i]);
-      const y = v ? yHi : yLo;
+      const y = valueFn(i) ? yHi : yLo;
       const x = xFor(i);
       if (i === 0) {
         d = `M ${x.toFixed(1)} ${y}`;
       } else {
-        const prevY = track.valueOf(snapshots[i - 1]) ? yHi : yLo;
+        const prevY = valueFn(i - 1) ? yHi : yLo;
         if (prevY !== y) {
           d += ` L ${x.toFixed(1)} ${prevY} L ${x.toFixed(1)} ${y}`;
         } else {
@@ -80,9 +93,24 @@ export function UartWaveform({
     return d;
   };
 
-  const svgHeight = TOP_PAD + TRACKS.length * ROW_H + 12;
+  // Rising edges of baud_clk for WaveDrom-style arrows
+  const baudRisingEdges: number[] = [];
+  for (let i = 1; i < snapshots.length; i++) {
+    if (baudClkAt(i - 1) === 0 && baudClkAt(i) === 1) {
+      baudRisingEdges.push(i);
+    }
+  }
+
+  const svgHeight = TOP_PAD + totalRows * ROW_H + 12;
   const playheadX = xFor(tick);
   const sampleTicks = snapshots.filter((s) => s.rx.isSampling).map((s) => s.tick);
+
+  // Clock row geometry
+  const baudBaseY = TOP_PAD;
+  const baudMidY = baudBaseY + ROW_H / 2;
+  const tickBaseY = TOP_PAD + ROW_H;
+  const tickYHi = tickBaseY + 8;
+  const tickYLo = tickBaseY + ROW_H - 6;
 
   return (
     <section className="rounded-xl border border-[#D2C8B8] bg-[#F3EFE8] shadow-xs overflow-hidden">
@@ -93,10 +121,14 @@ export function UartWaveform({
             {locale === 'vi' ? 'Đồ Thị Sóng Logic' : 'Logic Waveform'}
           </h2>
         </div>
-        <div className="flex items-center gap-3 text-xs font-mono text-stone-600">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-stone-600">
+          <span className="flex items-center gap-1 text-violet-800 font-semibold">
+            <span>↑</span>
+            baud_clk (1×)
+          </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-600 border border-[#F3EFE8] ring-1 ring-amber-500" />
-            {locale === 'vi' ? 'Điểm lấy mẫu RX 16×' : '16× RX sample'}
+            {locale === 'vi' ? 'Lấy mẫu RX 16×' : '16× RX sample'}
           </span>
           <span className="hidden sm:inline">
             {locale === 'vi' ? 'Nhấp/kéo để tua' : 'Click/drag to scrub'}
@@ -108,7 +140,7 @@ export function UartWaveform({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_W} ${svgHeight}`}
-          className="w-full min-w-[660px] h-auto cursor-ew-resize select-none"
+          className="w-full h-auto cursor-ew-resize select-none"
           onClick={handlePointer}
           onMouseMove={(e) => {
             if (e.buttons === 1) handlePointer(e);
@@ -125,7 +157,7 @@ export function UartWaveform({
                   x={x1}
                   y={TOP_PAD}
                   width={w}
-                  height={TRACKS.length * ROW_H}
+                  height={totalRows * ROW_H}
                   fill={p.color}
                   opacity="0.09"
                 />
@@ -133,7 +165,7 @@ export function UartWaveform({
                   x1={x1}
                   y1={TOP_PAD - 5}
                   x2={x1}
-                  y2={TOP_PAD + TRACKS.length * ROW_H}
+                  y2={TOP_PAD + totalRows * ROW_H}
                   stroke="#d2c8b8"
                   strokeWidth="1"
                 />
@@ -154,9 +186,102 @@ export function UartWaveform({
             );
           })}
 
-          {/* Track separators, labels & waveforms */}
-          {TRACKS.map((track, idx) => {
-            const baseY = TOP_PAD + idx * ROW_H;
+          {/* Track 0: baud_clk (1x bit clock with rising-edge arrows) */}
+          <g>
+            <line
+              x1={LABEL_W}
+              y1={baudBaseY + ROW_H}
+              x2={SVG_W - 14}
+              y2={baudBaseY + ROW_H}
+              stroke="#d2c8b8"
+              strokeWidth="1"
+            />
+            <text
+              x={LABEL_W - 10}
+              y={baudBaseY + ROW_H / 2 + 4.5}
+              textAnchor="end"
+              fill="#6d28d9"
+              fontSize="12"
+              fontFamily="JetBrains Mono, monospace"
+              fontWeight="700"
+            >
+              baud_clk (1×)
+            </text>
+            <path
+              d={buildSignalPath(baudClkAt, 0)}
+              fill="none"
+              stroke="#7c3aed"
+              strokeWidth="2.3"
+              strokeLinejoin="miter"
+            />
+            {/* WaveDrom-style rising edge arrowheads */}
+            {baudRisingEdges.map((edgeTick) => {
+              const ex = xFor(edgeTick);
+              return (
+                <polygon
+                  key={edgeTick}
+                  points={`${ex - 3.6},${baudMidY + 3.5} ${ex + 3.6},${baudMidY + 3.5} ${ex},${baudMidY - 3.5}`}
+                  fill="#7c3aed"
+                />
+              );
+            })}
+          </g>
+
+          {/* Track 1: tick_16x oversampling strobe pulses */}
+          <g>
+            <line
+              x1={LABEL_W}
+              y1={tickBaseY + ROW_H}
+              x2={SVG_W - 14}
+              y2={tickBaseY + ROW_H}
+              stroke="#d2c8b8"
+              strokeWidth="1"
+            />
+            <text
+              x={LABEL_W - 10}
+              y={tickBaseY + ROW_H / 2 + 4.5}
+              textAnchor="end"
+              fill="#9333ea"
+              fontSize="12"
+              fontFamily="JetBrains Mono, monospace"
+              fontWeight="700"
+            >
+              tick_16x
+            </text>
+            {/* Baseline */}
+            <line
+              x1={LABEL_W}
+              y1={tickYLo}
+              x2={SVG_W - 14}
+              y2={tickYLo}
+              stroke="#9333ea"
+              strokeWidth="1.2"
+              opacity="0.45"
+            />
+            {/* Individual strobe ticks */}
+            {snapshots.map((s) => {
+              if (!s.baudGen.tick16x) return null;
+              const sx = xFor(s.tick);
+              const isHit = s.rx.isSampling;
+              return (
+                <line
+                  key={s.tick}
+                  x1={sx}
+                  y1={isHit ? tickYHi - 2 : tickYHi}
+                  x2={sx}
+                  y2={tickYLo}
+                  stroke={isHit ? '#d97706' : '#9333ea'}
+                  strokeWidth={isHit ? '2.4' : '1.4'}
+                  opacity={isHit ? '1' : '0.78'}
+                />
+              );
+            })}
+          </g>
+
+          {/* Data / Status / IRQ Signal Tracks */}
+          {SIGNAL_TRACKS.map((track, idx) => {
+            const rowIdx = CLOCK_ROW_COUNT + idx;
+            const baseY = TOP_PAD + rowIdx * ROW_H;
             return (
               <g key={track.id}>
                 <line
@@ -179,7 +304,7 @@ export function UartWaveform({
                   {track.label}
                 </text>
                 <path
-                  d={buildPath(track, idx)}
+                  d={buildSignalPath((i) => track.valueOf(snapshots[i]), rowIdx)}
                   fill="none"
                   stroke={track.color}
                   strokeWidth="2.5"
@@ -189,23 +314,25 @@ export function UartWaveform({
             );
           })}
 
-          {/* RX mid-bit sample markers */}
+          {/* RX mid-bit sample vertical guides from tick_16x down to rx_sync_q[1] */}
           {sampleTicks.map((st) => {
             const x = xFor(st);
-            const yBase = TOP_PAD + 2 * ROW_H + ROW_H / 2;
+            const yTop = tickYHi;
+            const yBottom = TOP_PAD + (RX_SYNC_ROW_IDX + 1) * ROW_H;
+            const yDot = TOP_PAD + RX_SYNC_ROW_IDX * ROW_H + ROW_H / 2;
             return (
               <g key={st}>
                 <line
                   x1={x}
-                  y1={TOP_PAD}
+                  y1={yTop}
                   x2={x}
-                  y2={TOP_PAD + 3 * ROW_H}
+                  y2={yBottom}
                   stroke="#b45309"
                   strokeWidth="1.2"
                   strokeDasharray="2 3"
                   opacity="0.7"
                 />
-                <circle cx={x} cy={yBase} r="4" fill="#d97706" stroke="#f3efe8" strokeWidth="1.4" />
+                <circle cx={x} cy={yDot} r="4" fill="#d97706" stroke="#f3efe8" strokeWidth="1.4" />
               </g>
             );
           })}
@@ -215,7 +342,7 @@ export function UartWaveform({
             x1={playheadX}
             y1={TOP_PAD - 16}
             x2={playheadX}
-            y2={TOP_PAD + TRACKS.length * ROW_H + 5}
+            y2={TOP_PAD + totalRows * ROW_H + 5}
             stroke="#ea580c"
             strokeWidth="2.5"
           />

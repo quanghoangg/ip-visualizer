@@ -298,7 +298,7 @@ export function UartRtlDiagram({
       <div className="p-2.5 bg-[#F3EFE8] overflow-x-auto">
         <svg
           viewBox="0 0 1120 545"
-          className="w-full min-w-[700px] h-auto select-none"
+          className="w-full h-auto select-none"
           role="img"
           aria-label="UART Internal RTL Block Diagram"
         >
