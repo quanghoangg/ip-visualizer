@@ -39,7 +39,6 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
     setTick(0);
   };
 
-  // Playback timer (base 240ms/tick -> 0.5x = ~480ms/tick)
   useEffect(() => {
     if (!isPlaying) return;
     const intervalMs = Math.max(35, Math.round(240 / speed));
@@ -55,7 +54,6 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
     return () => window.clearInterval(id);
   }, [isPlaying, speed, maxTick]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -100,8 +98,7 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
   };
 
   return (
-    <div className="space-y-3">
-      {/* Compact single-row config bar */}
+    <div className="space-y-3.5">
       <UartConfigBar
         config={config}
         effectiveParity={sim.effectiveParity}
@@ -110,7 +107,6 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
         onChange={handleConfigChange}
       />
 
-      {/* Sticky timeline scrubber */}
       <TimelineControls
         tick={safeTick}
         totalTicks={sim.snapshots.length}
@@ -138,11 +134,9 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
         }}
       />
 
-      {/* 2-Column Split Workbench:
-          Left (~58%): Large RTL Diagram + Logic Waveform
-          Right (~42%): Unified Tabbed Card [Registers | Code | Events] */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
-        <div className="xl:col-span-7 space-y-3.5">
+      {/* 2-Column Split Workbench */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div className="xl:col-span-7 space-y-4">
           <UartRtlDiagram
             snapshot={snapshot}
             dataBits={config.dataBits}
@@ -161,35 +155,34 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
           />
         </div>
 
-        <aside className="xl:col-span-5 xl:sticky xl:top-[198px] rounded-xl border border-stone-200 bg-white shadow-xs overflow-hidden">
-          {/* Unified right-panel tab bar */}
-          <div className="flex items-center border-b border-stone-200 bg-stone-50/80 px-2 pt-2 gap-1">
+        <aside className="xl:col-span-5 xl:sticky xl:top-[222px] rounded-xl border border-[#D2C8B8] bg-[#F3EFE8] shadow-xs overflow-hidden">
+          <div className="flex items-center border-b border-[#D2C8B8] bg-[#E5DFD4]/85 px-2.5 pt-2 gap-1">
             <button
               type="button"
               onClick={() => setRightTab('registers')}
-              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-semibold border-t border-x transition -mb-px ${
+              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[13px] font-bold border-t border-x transition -mb-px ${
                 rightTab === 'registers'
-                  ? 'bg-white border-stone-200 text-orange-700 shadow-[0_-1px_0_#ea580c_inset]'
-                  : 'border-transparent text-stone-500 hover:text-stone-900'
+                  ? 'bg-[#F3EFE8] border-[#D2C8B8] text-orange-800 shadow-[0_-2px_0_#ea580c_inset]'
+                  : 'border-transparent text-stone-600 hover:text-stone-950'
               }`}
             >
-              <Cpu className="h-3.5 w-3.5" />
+              <Cpu className="h-4 w-4" />
               {locale === 'vi' ? 'Thanh ghi & Struct' : 'Registers & Struct'}
             </button>
 
             <button
               type="button"
               onClick={() => setRightTab('code')}
-              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-semibold border-t border-x transition -mb-px ${
+              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[13px] font-bold border-t border-x transition -mb-px ${
                 rightTab === 'code'
-                  ? 'bg-white border-stone-200 text-orange-700 shadow-[0_-1px_0_#ea580c_inset]'
-                  : 'border-transparent text-stone-500 hover:text-stone-900'
+                  ? 'bg-[#F3EFE8] border-[#D2C8B8] text-orange-800 shadow-[0_-2px_0_#ea580c_inset]'
+                  : 'border-transparent text-stone-600 hover:text-stone-950'
               }`}
             >
               {codeTab === 'c' ? (
-                <Code2 className="h-3.5 w-3.5" />
+                <Code2 className="h-4 w-4" />
               ) : (
-                <FileCode2 className="h-3.5 w-3.5" />
+                <FileCode2 className="h-4 w-4" />
               )}
               {locale === 'vi' ? 'Code (.sv / C)' : 'Code (.sv / C)'}
             </button>
@@ -197,13 +190,13 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
             <button
               type="button"
               onClick={() => setRightTab('events')}
-              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-semibold border-t border-x transition -mb-px ${
+              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-[13px] font-bold border-t border-x transition -mb-px ${
                 rightTab === 'events'
-                  ? 'bg-white border-stone-200 text-orange-700 shadow-[0_-1px_0_#ea580c_inset]'
-                  : 'border-transparent text-stone-500 hover:text-stone-900'
+                  ? 'bg-[#F3EFE8] border-[#D2C8B8] text-orange-800 shadow-[0_-2px_0_#ea580c_inset]'
+                  : 'border-transparent text-stone-600 hover:text-stone-950'
               }`}
             >
-              <ListOrdered className="h-3.5 w-3.5" />
+              <ListOrdered className="h-4 w-4" />
               {locale === 'vi'
                 ? `Nhật ký (${sim.events.length})`
                 : `Events (${sim.events.length})`}

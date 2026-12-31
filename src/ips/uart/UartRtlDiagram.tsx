@@ -37,9 +37,6 @@ const STATE_SHORT: Record<string, string> = {
   ST_STOP: 'STOP',
 };
 
-/**
- * Interpolates a point at normalized distance t in [0, 1] along an orthogonal polyline.
- */
 function pointOnPolyline(pts: Array<[number, number]>, t: number): { x: number; y: number } {
   const clamped = Math.max(0, Math.min(1, t));
   let total = 0;
@@ -79,78 +76,88 @@ function buildRegCallout(snapshot: UartSnapshot): CalloutInfo | null {
 
   if (regs.SR !== prevRegs.SR) {
     if ((regs.SR & UART_SR_ORE) && !(prevRegs.SR & UART_SR_ORE)) {
-      return { text: 'SR.ORE: 0→1!', bg: '#fff1f2', stroke: '#e11d48', color: '#be123c' };
+      return { text: 'SR.ORE: 0→1!', bg: '#ffe4e6', stroke: '#e11d48', color: '#9f1239' };
     }
     if ((regs.SR & UART_SR_FE) && !(prevRegs.SR & UART_SR_FE)) {
-      return { text: 'SR.FE: 0→1!', bg: '#fff1f2', stroke: '#e11d48', color: '#be123c' };
+      return { text: 'SR.FE: 0→1!', bg: '#ffe4e6', stroke: '#e11d48', color: '#9f1239' };
     }
     if ((regs.SR & UART_SR_PE) && !(prevRegs.SR & UART_SR_PE)) {
-      return { text: 'SR.PE: 0→1!', bg: '#fff1f2', stroke: '#e11d48', color: '#be123c' };
+      return { text: 'SR.PE: 0→1!', bg: '#ffe4e6', stroke: '#e11d48', color: '#9f1239' };
     }
     if ((regs.SR & UART_SR_RXNE) && !(prevRegs.SR & UART_SR_RXNE)) {
-      return { text: `RDR←${toHex8(regs.RDR)} · RXNE=1`, bg: '#ecfdf5', stroke: '#059669', color: '#065f46' };
+      return { text: `RDR←${toHex8(regs.RDR)} · RXNE=1`, bg: '#d1fae5', stroke: '#059669', color: '#064e3b' };
     }
     if (!(regs.SR & UART_SR_RXNE) && (prevRegs.SR & UART_SR_RXNE)) {
-      return { text: `DR→${toHex8(regs.RDR)} · RXNE=0`, bg: '#fffbeb', stroke: '#d97706', color: '#92400e' };
+      return { text: `DR→${toHex8(regs.RDR)} · RXNE=0`, bg: '#fef3c7', stroke: '#d97706', color: '#78350f' };
     }
     if ((regs.SR & UART_SR_TXE) && !(prevRegs.SR & UART_SR_TXE)) {
-      return { text: 'SR.TXE: 0→1', bg: '#fff7ed', stroke: '#ea580c', color: '#9a3412' };
+      return { text: 'SR.TXE: 0→1', bg: '#fdebd6', stroke: '#ea580c', color: '#9a3412' };
     }
     if (!(regs.SR & UART_SR_TXE) && (prevRegs.SR & UART_SR_TXE)) {
-      return { text: `DR←${toHex8(regs.TDR)} · TXE=0`, bg: '#eff6ff', stroke: '#2563eb', color: '#1e40af' };
+      return { text: `DR←${toHex8(regs.TDR)} · TXE=0`, bg: '#dbeafe', stroke: '#2563eb', color: '#1e3a8a' };
     }
     if ((regs.SR & UART_SR_TC) && !(prevRegs.SR & UART_SR_TC)) {
-      return { text: 'SR.TC: 0→1 (Done)', bg: '#ecfdf5', stroke: '#059669', color: '#065f46' };
+      return { text: 'SR.TC: 0→1 (Done)', bg: '#d1fae5', stroke: '#059669', color: '#064e3b' };
     }
   }
   if (regs.BRR !== prevRegs.BRR) {
-    return { text: `BRR ← ${toHex16(regs.BRR)}`, bg: '#eff6ff', stroke: '#2563eb', color: '#1e40af' };
+    return { text: `BRR ← ${toHex16(regs.BRR)}`, bg: '#dbeafe', stroke: '#2563eb', color: '#1e3a8a' };
   }
   if (regs.CR1 !== prevRegs.CR1) {
-    return { text: `CR1 ← ${toHex16(regs.CR1)}`, bg: '#eff6ff', stroke: '#2563eb', color: '#1e40af' };
+    return { text: `CR1 ← ${toHex16(regs.CR1)}`, bg: '#dbeafe', stroke: '#2563eb', color: '#1e3a8a' };
   }
   if (regs.CR2 !== prevRegs.CR2) {
-    return { text: `CR2 ← ${toHex16(regs.CR2)}`, bg: '#eff6ff', stroke: '#2563eb', color: '#1e40af' };
+    return { text: `CR2 ← ${toHex16(regs.CR2)}`, bg: '#dbeafe', stroke: '#2563eb', color: '#1e3a8a' };
   }
   if (apb.active) {
     return apb.pwrite
-      ? { text: `APB WR 0x${apb.paddr.toString(16).toUpperCase().padStart(2, '0')}=${toHex8(apb.pwdata)}`, bg: '#eff6ff', stroke: '#2563eb', color: '#1e40af' }
-      : { text: `APB RD 0x${apb.paddr.toString(16).toUpperCase().padStart(2, '0')}=${toHex8(apb.prdata)}`, bg: '#fffbeb', stroke: '#d97706', color: '#92400e' };
+      ? {
+          text: `APB WR 0x${apb.paddr.toString(16).toUpperCase().padStart(2, '0')}=${toHex8(apb.pwdata)}`,
+          bg: '#dbeafe',
+          stroke: '#2563eb',
+          color: '#1e3a8a',
+        }
+      : {
+          text: `APB RD 0x${apb.paddr.toString(16).toUpperCase().padStart(2, '0')}=${toHex8(apb.prdata)}`,
+          bg: '#fef3c7',
+          stroke: '#d97706',
+          color: '#78350f',
+        };
   }
   return null;
 }
 
 const SERIAL_WIRE_PTS: Array<[number, number]> = [
-  [900, 210],
-  [1030, 210],
-  [1030, 420],
-  [900, 420],
+  [918, 222],
+  [1048, 222],
+  [1048, 434],
+  [918, 434],
 ];
 
 const APB_WR_PTS: Array<[number, number]> = [
-  [158, 195],
-  [226, 195],
+  [162, 206],
+  [226, 206],
 ];
 
 const APB_RD_PTS: Array<[number, number]> = [
-  [226, 240],
-  [158, 240],
+  [226, 254],
+  [162, 254],
 ];
 
 const TDR_TX_PTS: Array<[number, number]> = [
-  [444, 195],
-  [608, 195],
+  [456, 206],
+  [616, 206],
 ];
 
 const RX_REG_PTS: Array<[number, number]> = [
-  [478, 395],
-  [395, 395],
-  [395, 326],
+  [482, 412],
+  [398, 412],
+  [398, 344],
 ];
 
 const SYNC_RX_PTS: Array<[number, number]> = [
-  [756, 420],
-  [702, 420],
+  [766, 434],
+  [712, 434],
 ];
 
 export function UartRtlDiagram({
@@ -166,7 +173,6 @@ export function UartRtlDiagram({
   const isActive = (w: UartWireId) => snapshot.activeWires.includes(w);
   const blockDef = UART_BLOCKS[selectedBlock];
 
-  // Determine which hardware blocks are actively participating on this tick
   const activeBlocks = new Set<UartBlockId>();
   if (snapshot.apb.active || snapshot.irq === 1) activeBlocks.add('cpu_apb');
   if (
@@ -203,7 +209,6 @@ export function UartRtlDiagram({
   ) {
     activeBlocks.add('uart_rx');
   }
-  // On pure idle/reset/done views, keep all blocks softly legible
   const showAllClearly = snapshot.phaseId === 'done';
 
   const blockOpacity = (id: UartBlockId) => {
@@ -213,18 +218,18 @@ export function UartRtlDiagram({
 
   const wireOpacity = (active: boolean) => {
     if (!spotlight || showAllClearly) return 1;
-    return active ? 1 : 0.25;
+    return active ? 1 : 0.26;
   };
 
   const blockBorder = (id: UartBlockId, activeColor: string) => {
     if (activeBlocks.has(id)) return activeColor;
-    if (selectedBlock === id) return '#fb923c';
-    return '#d6d3d1';
+    if (selectedBlock === id) return '#ea580c';
+    return '#c9bfae';
   };
 
   const blockStrokeWidth = (id: UartBlockId) => {
-    if (activeBlocks.has(id) || selectedBlock === id) return 2.6;
-    return 1.5;
+    if (activeBlocks.has(id) || selectedBlock === id) return 2.8;
+    return 1.6;
   };
 
   const wireClass = (active: boolean) => (active ? 'wire-flow' : '');
@@ -248,7 +253,6 @@ export function UartRtlDiagram({
   const hasPe = (snapshot.regs.SR & UART_SR_PE) !== 0;
   const hasOre = (snapshot.regs.SR & UART_SR_ORE) !== 0;
 
-  // Moving token positions driven directly by current tick
   const serialTokenPos = pointOnPolyline(SERIAL_WIRE_PTS, (snapshot.tx.osCnt + 0.5) / 16);
   const apbWrTokenPos = pointOnPolyline(APB_WR_PTS, snapshot.apb.penable ? 0.68 : 0.28);
   const apbRdTokenPos = pointOnPolyline(APB_RD_PTS, snapshot.apb.penable ? 0.68 : 0.28);
@@ -259,12 +263,12 @@ export function UartRtlDiagram({
   const callout = buildRegCallout(snapshot);
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white shadow-xs flex flex-col overflow-hidden">
+    <div className="rounded-xl border border-[#D2C8B8] bg-[#F3EFE8] shadow-xs flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-3.5 py-2 bg-[#FAF8F5]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D2C8B8] px-3.5 py-2.5 bg-[#EBE5DC]">
         <div className="flex items-center gap-2">
-          <CircuitBoard className="h-4 w-4 text-orange-600" />
-          <h2 className="text-xs sm:text-sm font-bold text-stone-900">
+          <CircuitBoard className="h-4.5 w-4.5 text-orange-700" />
+          <h2 className="text-sm font-bold text-stone-900">
             {locale === 'vi'
               ? 'Sơ Đồ Kiến Trúc RTL (uart_top.sv)'
               : 'Internal RTL Block Diagram (uart_top.sv)'}
@@ -274,10 +278,10 @@ export function UartRtlDiagram({
         <button
           type="button"
           onClick={() => setSpotlight((s) => !s)}
-          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-mono font-semibold transition ${
+          className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-mono font-semibold transition ${
             spotlight
-              ? 'border-orange-400 bg-orange-50 text-orange-700'
-              : 'border-stone-200 bg-white text-stone-500 hover:text-stone-800'
+              ? 'border-orange-400 bg-[#FDEBD6] text-orange-800'
+              : 'border-[#C9BFAE] bg-[#F3EFE8] text-stone-600 hover:text-stone-900'
           }`}
           title={
             locale === 'vi'
@@ -285,25 +289,25 @@ export function UartRtlDiagram({
               : 'Dim idle blocks to spotlight the active data path'
           }
         >
-          <Sparkles className="h-3 w-3" />
+          <Sparkles className="h-3.5 w-3.5" />
           Spotlight {spotlight ? 'ON' : 'OFF'}
         </button>
       </div>
 
       {/* Interactive SVG Diagram */}
-      <div className="p-2 bg-white overflow-x-auto">
+      <div className="p-2.5 bg-[#F3EFE8] overflow-x-auto">
         <svg
-          viewBox="0 0 1100 520"
-          className="w-full min-w-[680px] h-auto select-none"
+          viewBox="0 0 1120 545"
+          className="w-full min-w-[700px] h-auto select-none"
           role="img"
           aria-label="UART Internal RTL Block Diagram"
         >
           <defs>
             <filter id="warmGlow" x="-15%" y="-15%" width="130%" height="130%">
-              <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#ea580c" floodOpacity="0.22" />
+              <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#ea580c" floodOpacity="0.24" />
             </filter>
             <filter id="tokenShadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#1c1917" floodOpacity="0.2" />
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#1c1917" floodOpacity="0.22" />
             </filter>
             <marker id="arrOrange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
               <path d="M0,0 L0,6 L6,3 z" fill="#ea580c" />
@@ -324,89 +328,89 @@ export function UartRtlDiagram({
               <path d="M0,0 L0,6 L6,3 z" fill="#7c3aed" />
             </marker>
             <marker id="arrMuted" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L5,3 z" fill="#a8a29e" />
+              <path d="M0,0 L0,6 L5,3 z" fill="#9a8e7d" />
             </marker>
           </defs>
 
           {/* Outer module boundary: uart_top */}
           <rect
             x="194"
-            y="18"
-            width="736"
-            height="484"
+            y="16"
+            width="754"
+            height="512"
             rx="16"
-            fill="#FAF8F5"
-            stroke="#d6d3d1"
-            strokeWidth="1.5"
+            fill="#E5DFD4"
+            stroke="#c9bfae"
+            strokeWidth="1.6"
             strokeDasharray="8 6"
           />
           <text
             x="214"
             y="42"
-            fill="#78716c"
-            fontSize="12"
+            fill="#57534e"
+            fontSize="13.5"
             fontFamily="JetBrains Mono, monospace"
-            fontWeight="600"
+            fontWeight="700"
           >
             module uart_top (APB, tx_o, rx_i, irq_o)
           </text>
 
           {/* ====== WIRES ====== */}
 
-          {/* APB write bus: CPU -> uart_regs */}
+          {/* APB write bus */}
           <g style={{ opacity: wireOpacity(isActive('apb_bus')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 158 195 L 226 195"
-              stroke={isActive('apb_bus') ? '#2563eb' : '#a8a29e'}
-              strokeWidth={isActive('apb_bus') ? 3.5 : 2}
+              d="M 162 206 L 226 206"
+              stroke={isActive('apb_bus') ? '#2563eb' : '#9a8e7d'}
+              strokeWidth={isActive('apb_bus') ? 3.8 : 2}
               className={wireClass(isActive('apb_bus'))}
               markerEnd={isActive('apb_bus') ? 'url(#arrBlue)' : 'url(#arrMuted)'}
             />
-            <text x="192" y="184" textAnchor="middle" fill="#1d4ed8" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="194" y="194" textAnchor="middle" fill="#1e3a8a" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">
               pwdata
             </text>
           </g>
 
-          {/* APB read bus: uart_regs -> CPU */}
+          {/* APB read bus */}
           <g style={{ opacity: wireOpacity(isActive('apb_prdata')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 226 240 L 158 240"
-              stroke={isActive('apb_prdata') ? '#d97706' : '#a8a29e'}
-              strokeWidth={isActive('apb_prdata') ? 3.5 : 2}
+              d="M 226 254 L 162 254"
+              stroke={isActive('apb_prdata') ? '#d97706' : '#9a8e7d'}
+              strokeWidth={isActive('apb_prdata') ? 3.8 : 2}
               className={wireClass(isActive('apb_prdata'))}
               markerEnd={isActive('apb_prdata') ? 'url(#arrAmber)' : 'url(#arrMuted)'}
             />
-            <text x="192" y="257" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="194" y="273" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">
               prdata
             </text>
           </g>
 
-          {/* IRQ line: uart_regs -> CPU */}
+          {/* IRQ line */}
           <g style={{ opacity: wireOpacity(isActive('irq_line')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 332 326 L 332 380 L 92 380 L 92 302"
+              d="M 332 344 L 332 400 L 92 400 L 92 316"
               fill="none"
-              stroke={isActive('irq_line') ? '#d97706' : '#a8a29e'}
-              strokeWidth={isActive('irq_line') ? 3.2 : 1.75}
+              stroke={isActive('irq_line') ? '#d97706' : '#9a8e7d'}
+              strokeWidth={isActive('irq_line') ? 3.5 : 1.8}
               className={wireClass(isActive('irq_line'))}
               markerEnd={isActive('irq_line') ? 'url(#arrAmber)' : 'url(#arrMuted)'}
             />
             <rect
-              x="130"
-              y="368"
-              width="86"
-              height="22"
-              rx="6"
-              fill={isActive('irq_line') ? '#fffbeb' : '#ffffff'}
-              stroke={isActive('irq_line') ? '#d97706' : '#d6d3d1'}
-              strokeWidth="1.4"
+              x="124"
+              y="386"
+              width="98"
+              height="26"
+              rx="7"
+              fill={isActive('irq_line') ? '#fef3c7' : '#F3EFE8'}
+              stroke={isActive('irq_line') ? '#d97706' : '#c9bfae'}
+              strokeWidth="1.6"
             />
             <text
               x="173"
-              y="383"
+              y="404"
               textAnchor="middle"
-              fill={isActive('irq_line') ? '#92400e' : '#78716c'}
-              fontSize="10.5"
+              fill={isActive('irq_line') ? '#78350f' : '#57534e'}
+              fontSize="12"
               fontWeight="700"
               fontFamily="JetBrains Mono"
             >
@@ -414,39 +418,39 @@ export function UartRtlDiagram({
             </text>
           </g>
 
-          {/* regs -> baud_gen (brr_o) */}
+          {/* regs -> baud_gen */}
           <g style={{ opacity: wireOpacity(isActive('regs_to_baud')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 335 132 L 335 90 L 492 90"
+              d="M 340 138 L 340 90 L 496 90"
               fill="none"
-              stroke={isActive('regs_to_baud') ? '#2563eb' : '#a8a29e'}
-              strokeWidth={isActive('regs_to_baud') ? 3 : 1.75}
+              stroke={isActive('regs_to_baud') ? '#2563eb' : '#9a8e7d'}
+              strokeWidth={isActive('regs_to_baud') ? 3.2 : 1.8}
               className={wireClass(isActive('regs_to_baud'))}
               markerEnd={isActive('regs_to_baud') ? 'url(#arrBlue)' : 'url(#arrMuted)'}
             />
-            <text x="410" y="81" textAnchor="middle" fill="#1d4ed8" fontSize="10.5" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="415" y="80" textAnchor="middle" fill="#1e3a8a" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">
               brr={toHex16(snapshot.regs.BRR)}
             </text>
           </g>
 
-          {/* baud_gen -> uart_tx (tick_16x) */}
+          {/* baud_gen -> uart_tx / uart_rx */}
           <g style={{ opacity: wireOpacity(isActive('baud_tick')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 692 90 L 760 90 L 760 132"
+              d="M 704 90 L 768 90 L 768 138"
               fill="none"
-              stroke={isActive('baud_tick') ? '#7c3aed' : '#a8a29e'}
-              strokeWidth={isActive('baud_tick') ? 2.8 : 1.5}
+              stroke={isActive('baud_tick') ? '#7c3aed' : '#9a8e7d'}
+              strokeWidth={isActive('baud_tick') ? 3 : 1.6}
               className={wireClass(isActive('baud_tick'))}
               markerEnd={isActive('baud_tick') ? 'url(#arrViolet)' : 'url(#arrMuted)'}
             />
-            <text x="760" y="81" textAnchor="middle" fill="#6d28d9" fontSize="10.5" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="768" y="80" textAnchor="middle" fill="#5b21b6" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">
               tick_16x
             </text>
             <path
-              d="M 592 124 L 592 328"
+              d="M 600 128 L 600 340"
               fill="none"
-              stroke={isActive('baud_tick') ? '#7c3aed' : '#a8a29e'}
-              strokeWidth={isActive('baud_tick') ? 2.4 : 1.5}
+              stroke={isActive('baud_tick') ? '#7c3aed' : '#9a8e7d'}
+              strokeWidth={isActive('baud_tick') ? 2.6 : 1.6}
               strokeDasharray="4 4"
               className={wireClass(isActive('baud_tick'))}
               markerEnd={isActive('baud_tick') ? 'url(#arrViolet)' : 'url(#arrMuted)'}
@@ -456,26 +460,26 @@ export function UartRtlDiagram({
           {/* regs -> uart_tx (tx_data, tx_start) */}
           <g style={{ opacity: wireOpacity(isActive('regs_to_tx_data')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 444 195 L 608 195"
-              stroke={isActive('regs_to_tx_data') ? '#ea580c' : '#a8a29e'}
-              strokeWidth={isActive('regs_to_tx_data') ? 3.5 : 2}
+              d="M 456 206 L 616 206"
+              stroke={isActive('regs_to_tx_data') ? '#ea580c' : '#9a8e7d'}
+              strokeWidth={isActive('regs_to_tx_data') ? 3.8 : 2}
               className={wireClass(isActive('regs_to_tx_data'))}
               markerEnd={isActive('regs_to_tx_data') ? 'url(#arrOrange)' : 'url(#arrMuted)'}
             />
-            <text x="526" y="184" textAnchor="middle" fill="#c2410c" fontSize="10.5" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="536" y="193" textAnchor="middle" fill="#9a3412" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">
               tx_data={toHex8(snapshot.regs.TDR)}
             </text>
           </g>
 
           <g style={{ opacity: wireOpacity(isActive('regs_to_tx_start')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 444 224 L 608 224"
-              stroke={isActive('regs_to_tx_start') ? '#f97316' : '#a8a29e'}
-              strokeWidth={isActive('regs_to_tx_start') ? 2.8 : 1.5}
+              d="M 456 238 L 616 238"
+              stroke={isActive('regs_to_tx_start') ? '#f97316' : '#9a8e7d'}
+              strokeWidth={isActive('regs_to_tx_start') ? 3 : 1.6}
               className={wireClass(isActive('regs_to_tx_start'))}
               markerEnd={isActive('regs_to_tx_start') ? 'url(#arrOrange)' : 'url(#arrMuted)'}
             />
-            <text x="526" y="240" textAnchor="middle" fill="#ea580c" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="536" y="256" textAnchor="middle" fill="#c2410c" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono">
               tx_start={snapshot.tx.txStart}
             </text>
           </g>
@@ -483,30 +487,30 @@ export function UartRtlDiagram({
           {/* uart_tx -> regs (busy / done) */}
           <g style={{ opacity: wireOpacity(isActive('tx_to_regs_status')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 608 262 L 444 262"
-              stroke={isActive('tx_to_regs_status') ? '#059669' : '#a8a29e'}
-              strokeWidth={isActive('tx_to_regs_status') ? 3 : 1.5}
+              d="M 616 278 L 456 278"
+              stroke={isActive('tx_to_regs_status') ? '#059669' : '#9a8e7d'}
+              strokeWidth={isActive('tx_to_regs_status') ? 3.2 : 1.6}
               className={wireClass(isActive('tx_to_regs_status'))}
               markerEnd={isActive('tx_to_regs_status') ? 'url(#arrEmerald)' : 'url(#arrMuted)'}
             />
-            <text x="526" y="278" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="536" y="296" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono">
               busy={snapshot.tx.busy} done={snapshot.tx.txDone}
             </text>
           </g>
 
-          {/* Serial Loopback Wire: tx_o -> rx_i */}
+          {/* Serial Loopback Wire */}
           <g style={{ opacity: wireOpacity(isActive('tx_line')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 900 210 L 1030 210 L 1030 420 L 900 420"
+              d="M 918 222 L 1048 222 L 1048 434 L 918 434"
               fill="none"
               stroke={
                 snapshot.line.noiseInjected
                   ? '#e11d48'
                   : isActive('tx_line')
                     ? '#ea580c'
-                    : '#a8a29e'
+                    : '#9a8e7d'
               }
-              strokeWidth={isActive('tx_line') ? 4.2 : 2.5}
+              strokeWidth={isActive('tx_line') ? 4.4 : 2.6}
               className={wireClass(isActive('tx_line'))}
               markerEnd={
                 snapshot.line.noiseInjected
@@ -516,15 +520,15 @@ export function UartRtlDiagram({
                     : 'url(#arrMuted)'
               }
             />
-            <text x="965" y="199" textAnchor="middle" fill="#c2410c" fontSize="11" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="984" y="210" textAnchor="middle" fill="#9a3412" fontSize="12" fontFamily="JetBrains Mono" fontWeight="700">
               tx_o={snapshot.line.txLevel}
             </text>
             <text
-              x="965"
-              y="439"
+              x="984"
+              y="455"
               textAnchor="middle"
-              fill={snapshot.line.noiseInjected ? '#be123c' : '#047857'}
-              fontSize="11"
+              fill={snapshot.line.noiseInjected ? '#9f1239' : '#065f46'}
+              fontSize="12"
               fontFamily="JetBrains Mono"
               fontWeight="700"
             >
@@ -535,49 +539,49 @@ export function UartRtlDiagram({
           {/* 2-FF Sync -> uart_rx */}
           <g style={{ opacity: wireOpacity(isActive('rx_sync_to_rx')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 756 420 L 702 420"
-              stroke={isActive('rx_sync_to_rx') ? '#059669' : '#a8a29e'}
-              strokeWidth={isActive('rx_sync_to_rx') ? 3.2 : 2}
+              d="M 766 434 L 712 434"
+              stroke={isActive('rx_sync_to_rx') ? '#059669' : '#9a8e7d'}
+              strokeWidth={isActive('rx_sync_to_rx') ? 3.4 : 2}
               className={wireClass(isActive('rx_sync_to_rx'))}
               markerEnd={isActive('rx_sync_to_rx') ? 'url(#arrEmerald)' : 'url(#arrMuted)'}
             />
-            <text x="729" y="408" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono">
+            <text x="739" y="421" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">
               {snapshot.rx.fallEdge ? 'FALL!' : `s=${snapshot.rx.syncFF2}`}
             </text>
           </g>
 
-          {/* uart_rx -> uart_regs (rx_data, rx_valid) */}
+          {/* uart_rx -> uart_regs (rx_data) */}
           <g style={{ opacity: wireOpacity(isActive('rx_to_regs_data')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 478 395 L 395 395 L 395 326"
+              d="M 482 412 L 398 412 L 398 344"
               fill="none"
-              stroke={isActive('rx_to_regs_data') ? '#059669' : '#a8a29e'}
-              strokeWidth={isActive('rx_to_regs_data') ? 3.5 : 2}
+              stroke={isActive('rx_to_regs_data') ? '#059669' : '#9a8e7d'}
+              strokeWidth={isActive('rx_to_regs_data') ? 3.6 : 2}
               className={wireClass(isActive('rx_to_regs_data'))}
               markerEnd={isActive('rx_to_regs_data') ? 'url(#arrEmerald)' : 'url(#arrMuted)'}
             />
-            <text x="415" y="413" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="422" y="431" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono">
               rx={toHex8(snapshot.rx.shiftReg)}
             </text>
           </g>
 
-          {/* uart_rx -> uart_regs (fe/pe error bus) */}
+          {/* uart_rx -> uart_regs (fe/pe) */}
           <g style={{ opacity: wireOpacity(isActive('rx_to_regs_err')), transition: 'opacity 200ms ease' }}>
             <path
-              d="M 478 446 L 368 446 L 368 326"
+              d="M 482 466 L 368 466 L 368 344"
               fill="none"
-              stroke={isActive('rx_to_regs_err') ? '#e11d48' : '#a8a29e'}
-              strokeWidth={isActive('rx_to_regs_err') ? 3 : 1.5}
+              stroke={isActive('rx_to_regs_err') ? '#e11d48' : '#9a8e7d'}
+              strokeWidth={isActive('rx_to_regs_err') ? 3.2 : 1.6}
               className={wireClass(isActive('rx_to_regs_err'))}
               markerEnd={isActive('rx_to_regs_err') ? 'url(#arrRose)' : 'url(#arrMuted)'}
             />
             <text
-              x="418"
-              y="463"
+              x="424"
+              y="486"
               textAnchor="middle"
-              fill={isActive('rx_to_regs_err') ? '#be123c' : '#78716c'}
-              fontSize="10"
-              fontWeight="600"
+              fill={isActive('rx_to_regs_err') ? '#9f1239' : '#57534e'}
+              fontSize="11"
+              fontWeight="700"
               fontFamily="JetBrains Mono"
             >
               FE={snapshot.rx.rxFe} PE={snapshot.rx.rxPe}
@@ -594,28 +598,28 @@ export function UartRtlDiagram({
             onClick={() => handleSelectBlock('cpu_apb')}
           >
             <rect
-              x="22"
-              y="148"
-              width="136"
-              height="154"
+              x="18"
+              y="152"
+              width="144"
+              height="164"
               rx="12"
-              fill="#FFFFFF"
+              fill="#F3EFE8"
               stroke={blockBorder('cpu_apb', '#2563eb')}
               strokeWidth={blockStrokeWidth('cpu_apb')}
             />
-            <text x="90" y="176" textAnchor="middle" fill="#1c1917" fontSize="14" fontWeight="700">
+            <text x="90" y="182" textAnchor="middle" fill="#1c1917" fontSize="15.5" fontWeight="700">
               CPU / NVIC
             </text>
-            <text x="90" y="194" textAnchor="middle" fill="#78716c" fontSize="10.5" fontFamily="JetBrains Mono">
+            <text x="90" y="202" textAnchor="middle" fill="#57534e" fontSize="11.5" fontFamily="JetBrains Mono">
               APB Master
             </text>
-            <rect x="34" y="206" width="112" height="38" rx="7" fill="#FAF8F5" stroke="#e7e2da" />
+            <rect x="30" y="214" width="120" height="44" rx="7" fill="#EBE5DC" stroke="#d2c8b8" />
             <text
               x="90"
-              y="223"
+              y="233"
               textAnchor="middle"
-              fill={snapshot.apb.active ? '#1d4ed8' : '#78716c'}
-              fontSize="10.5"
+              fill={snapshot.apb.active ? '#1d4ed8' : '#57534e'}
+              fontSize="12"
               fontFamily="JetBrains Mono"
               fontWeight="700"
             >
@@ -625,7 +629,7 @@ export function UartRtlDiagram({
                   : `RD 0x${snapshot.apb.paddr.toString(16).toUpperCase().padStart(2, '0')}`
                 : 'APB IDLE'}
             </text>
-            <text x="90" y="238" textAnchor="middle" fill="#44403c" fontSize="10" fontFamily="JetBrains Mono" fontWeight="600">
+            <text x="90" y="250" textAnchor="middle" fill="#1c1917" fontSize="11.5" fontFamily="JetBrains Mono" fontWeight="700">
               {snapshot.apb.active
                 ? snapshot.apb.pwrite
                   ? toHex8(snapshot.apb.pwdata)
@@ -633,20 +637,20 @@ export function UartRtlDiagram({
                 : '—'}
             </text>
             <rect
-              x="34"
-              y="254"
-              width="112"
-              height="30"
+              x="30"
+              y="268"
+              width="120"
+              height="34"
               rx="7"
-              fill={snapshot.irq ? '#fffbeb' : '#FAF8F5'}
-              stroke={snapshot.irq ? '#d97706' : '#e7e2da'}
+              fill={snapshot.irq ? '#fef3c7' : '#EBE5DC'}
+              stroke={snapshot.irq ? '#d97706' : '#d2c8b8'}
             />
             <text
               x="90"
-              y="273"
+              y="290"
               textAnchor="middle"
-              fill={snapshot.irq ? '#92400e' : '#78716c'}
-              fontSize="10.5"
+              fill={snapshot.irq ? '#78350f' : '#57534e'}
+              fontSize="11.5"
               fontFamily="JetBrains Mono"
               fontWeight="700"
             >
@@ -662,29 +666,29 @@ export function UartRtlDiagram({
             onClick={() => handleSelectBlock('baud_gen')}
           >
             <rect
-              x="492"
-              y="54"
-              width="200"
-              height="70"
+              x="496"
+              y="52"
+              width="208"
+              height="76"
               rx="11"
-              fill="#FFFFFF"
+              fill="#F3EFE8"
               stroke={blockBorder('baud_gen', '#7c3aed')}
               strokeWidth={blockStrokeWidth('baud_gen')}
             />
-            <text x="592" y="77" textAnchor="middle" fill="#5b21b6" fontSize="13.5" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="600" y="78" textAnchor="middle" fill="#4c1d95" fontSize="15.5" fontFamily="JetBrains Mono" fontWeight="700">
               baud_gen
             </text>
-            <text x="592" y="94" textAnchor="middle" fill="#78716c" fontSize="10.5" fontFamily="JetBrains Mono">
+            <text x="600" y="96" textAnchor="middle" fill="#57534e" fontSize="11" fontFamily="JetBrains Mono">
               16× Fractional Divider
             </text>
-            <rect x="512" y="101" width="160" height="17" rx="4" fill="#FAF8F5" stroke="#e7e2da" />
+            <rect x="514" y="103" width="172" height="19" rx="5" fill="#EBE5DC" stroke="#d2c8b8" />
             <text
-              x="592"
-              y="113"
+              x="600"
+              y="117"
               textAnchor="middle"
-              fill={snapshot.baudGen.enabled ? '#6d28d9' : '#78716c'}
-              fontSize="10"
-              fontWeight="600"
+              fill={snapshot.baudGen.enabled ? '#5b21b6' : '#57534e'}
+              fontSize="11"
+              fontWeight="700"
               fontFamily="JetBrains Mono"
             >
               {snapshot.baudGen.enabled ? `BRR=${toHex16(snapshot.baudGen.brr)} · ON` : 'OFF (UE=0)'}
@@ -700,63 +704,63 @@ export function UartRtlDiagram({
           >
             <rect
               x="226"
-              y="132"
-              width="218"
-              height="194"
+              y="138"
+              width="230"
+              height="206"
               rx="12"
-              fill="#FFFFFF"
+              fill="#F3EFE8"
               stroke={blockBorder('uart_regs', '#ea580c')}
               strokeWidth={blockStrokeWidth('uart_regs')}
             />
-            <text x="335" y="157" textAnchor="middle" fill="#1c1917" fontSize="14" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="341" y="166" textAnchor="middle" fill="#1c1917" fontSize="16" fontFamily="JetBrains Mono" fontWeight="700">
               uart_regs
             </text>
-            <text x="335" y="174" textAnchor="middle" fill="#78716c" fontSize="10" fontFamily="JetBrains Mono">
+            <text x="341" y="184" textAnchor="middle" fill="#57534e" fontSize="11" fontFamily="JetBrains Mono">
               Register Bank (0x00..0x10)
             </text>
 
             {/* Dual TDR/RDR */}
-            <rect x="242" y="186" width="90" height="48" rx="7" fill="#fff7ed" stroke="#fdba74" />
-            <text x="287" y="203" textAnchor="middle" fill="#c2410c" fontSize="10" fontFamily="JetBrains Mono" fontWeight="700">
+            <rect x="242" y="196" width="94" height="52" rx="7" fill="#fdebd6" stroke="#fb923c" />
+            <text x="289" y="215" textAnchor="middle" fill="#9a3412" fontSize="11" fontFamily="JetBrains Mono" fontWeight="700">
               TDR (WO)
             </text>
-            <text x="287" y="224" textAnchor="middle" fill="#1c1917" fontSize="13.5" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="289" y="238" textAnchor="middle" fill="#1c1917" fontSize="15.5" fontFamily="JetBrains Mono" fontWeight="700">
               {toHex8(snapshot.regs.TDR)}
             </text>
 
-            <rect x="340" y="186" width="90" height="48" rx="7" fill="#ecfdf5" stroke="#6ee7b7" />
-            <text x="385" y="203" textAnchor="middle" fill="#047857" fontSize="10" fontFamily="JetBrains Mono" fontWeight="700">
+            <rect x="346" y="196" width="94" height="52" rx="7" fill="#d1fae5" stroke="#34d399" />
+            <text x="393" y="215" textAnchor="middle" fill="#065f46" fontSize="11" fontFamily="JetBrains Mono" fontWeight="700">
               RDR (RO)
             </text>
-            <text x="385" y="224" textAnchor="middle" fill="#1c1917" fontSize="13.5" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="393" y="238" textAnchor="middle" fill="#1c1917" fontSize="15.5" fontFamily="JetBrains Mono" fontWeight="700">
               {toHex8(snapshot.regs.RDR)}
             </text>
 
             {/* Mini SR status */}
-            <rect x="242" y="244" width="188" height="36" rx="7" fill="#FAF8F5" stroke="#e7e2da" />
-            <text x="336" y="260" textAnchor="middle" fill="#44403c" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono">
+            <rect x="242" y="258" width="198" height="40" rx="7" fill="#EBE5DC" stroke="#d2c8b8" />
+            <text x="341" y="275" textAnchor="middle" fill="#1c1917" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono">
               SR={toHex8(snapshot.regs.SR)} · BRR={toHex16(snapshot.regs.BRR)}
             </text>
-            <text x="336" y="274" textAnchor="middle" fill="#57534e" fontSize="9.5" fontFamily="JetBrains Mono">
+            <text x="341" y="291" textAnchor="middle" fill="#44403c" fontSize="10.5" fontWeight="600" fontFamily="JetBrains Mono">
               TXE:{(snapshot.regs.SR >> 7) & 1}  TC:{(snapshot.regs.SR >> 6) & 1}  RXNE:{(snapshot.regs.SR >> 5) & 1}
             </text>
 
             {/* Error row */}
             <rect
               x="242"
-              y="288"
-              width="188"
-              height="26"
+              y="306"
+              width="198"
+              height="28"
               rx="6"
-              fill={hasFe || hasPe || hasOre ? '#fff1f2' : '#FAF8F5'}
-              stroke={hasFe || hasPe || hasOre ? '#e11d48' : '#e7e2da'}
+              fill={hasFe || hasPe || hasOre ? '#ffe4e6' : '#EBE5DC'}
+              stroke={hasFe || hasPe || hasOre ? '#e11d48' : '#d2c8b8'}
             />
             <text
-              x="336"
-              y="305"
+              x="341"
+              y="325"
               textAnchor="middle"
-              fill={hasFe || hasPe || hasOre ? '#be123c' : '#78716c'}
-              fontSize="10.5"
+              fill={hasFe || hasPe || hasOre ? '#9f1239' : '#57534e'}
+              fontSize="11.5"
               fontFamily="JetBrains Mono"
               fontWeight="700"
             >
@@ -768,21 +772,21 @@ export function UartRtlDiagram({
           {callout && (
             <g filter="url(#tokenShadow)">
               <rect
-                x="234"
-                y="96"
-                width="202"
-                height="26"
-                rx="13"
+                x="224"
+                y="98"
+                width="234"
+                height="30"
+                rx="15"
                 fill={callout.bg}
                 stroke={callout.stroke}
-                strokeWidth="1.8"
+                strokeWidth="2"
               />
               <text
-                x="335"
-                y="113"
+                x="341"
+                y="118"
                 textAnchor="middle"
                 fill={callout.color}
-                fontSize="11"
+                fontSize="12.5"
                 fontFamily="JetBrains Mono"
                 fontWeight="700"
               >
@@ -799,73 +803,74 @@ export function UartRtlDiagram({
             onClick={() => handleSelectBlock('uart_tx')}
           >
             <rect
-              x="608"
-              y="132"
-              width="292"
-              height="164"
+              x="616"
+              y="138"
+              width="302"
+              height="174"
               rx="12"
-              fill="#FFFFFF"
+              fill="#F3EFE8"
               stroke={blockBorder('uart_tx', '#ea580c')}
               strokeWidth={blockStrokeWidth('uart_tx')}
             />
-            <text x="626" y="158" fill="#1c1917" fontSize="14" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="634" y="166" fill="#1c1917" fontSize="16" fontFamily="JetBrains Mono" fontWeight="700">
               uart_tx
             </text>
             <rect
-              x="798"
-              y="142"
-              width="86"
-              height="22"
+              x="810"
+              y="148"
+              width="92"
+              height="24"
               rx="6"
-              fill={snapshot.tx.state === 'ST_IDLE' ? '#f5f5f4' : '#ea580c'}
+              fill={snapshot.tx.state === 'ST_IDLE' ? '#e5dfd4' : '#ea580c'}
             />
             <text
-              x="841"
-              y="157"
+              x="856"
+              y="165"
               textAnchor="middle"
-              fill={snapshot.tx.state === 'ST_IDLE' ? '#57534e' : '#ffffff'}
-              fontSize="10.5"
+              fill={snapshot.tx.state === 'ST_IDLE' ? '#44403c' : '#ffffff'}
+              fontSize="12"
               fontFamily="JetBrains Mono"
               fontWeight="700"
             >
               {STATE_SHORT[snapshot.tx.state]}
             </text>
-            <text x="626" y="177" fill="#78716c" fontSize="10.5" fontFamily="JetBrains Mono">
+            <text x="634" y="186" fill="#57534e" fontSize="11.5" fontFamily="JetBrains Mono">
               TX Shift Register (LSB → tx_o)
             </text>
 
             {/* Shift register cells */}
             {txShiftBits.map((bit, i) => {
-              const cellX = 626 + i * 32.5;
+              const cellX = 634 + i * 33.8;
               const isLsb = i === dataBits - 1;
               return (
                 <g key={i}>
                   <rect
                     x={cellX}
-                    y="190"
-                    width="28.5"
-                    height="40"
+                    y="198"
+                    width="30"
+                    height="44"
                     rx="6"
-                    fill={isLsb && snapshot.tx.state === 'ST_DATA' ? '#ffedd5' : '#FAF8F5'}
-                    stroke={isLsb && snapshot.tx.state === 'ST_DATA' ? '#ea580c' : '#d6d3d1'}
-                    strokeWidth={isLsb && snapshot.tx.state === 'ST_DATA' ? 2 : 1.2}
+                    fill={isLsb && snapshot.tx.state === 'ST_DATA' ? '#fdebd6' : '#EBE5DC'}
+                    stroke={isLsb && snapshot.tx.state === 'ST_DATA' ? '#ea580c' : '#c9bfae'}
+                    strokeWidth={isLsb && snapshot.tx.state === 'ST_DATA' ? 2.2 : 1.3}
                   />
                   <text
-                    x={cellX + 14.2}
-                    y="204"
+                    x={cellX + 15}
+                    y="212"
                     textAnchor="middle"
-                    fill="#78716c"
-                    fontSize="8.5"
+                    fill="#57534e"
+                    fontSize="9.5"
                     fontFamily="JetBrains Mono"
+                    fontWeight="600"
                   >
                     b{dataBits - 1 - i}
                   </text>
                   <text
-                    x={cellX + 14.2}
-                    y="223"
+                    x={cellX + 15}
+                    y="234"
                     textAnchor="middle"
-                    fill={bit ? '#c2410c' : '#57534e'}
-                    fontSize="14.5"
+                    fill={bit ? '#c2410c' : '#44403c'}
+                    fontSize="16"
                     fontFamily="JetBrains Mono"
                     fontWeight="700"
                   >
@@ -875,11 +880,11 @@ export function UartRtlDiagram({
               );
             })}
 
-            <rect x="626" y="242" width="258" height="40" rx="7" fill="#FAF8F5" stroke="#e7e2da" />
-            <text x="755" y="259" textAnchor="middle" fill="#1c1917" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono">
+            <rect x="634" y="254" width="268" height="44" rx="7" fill="#EBE5DC" stroke="#d2c8b8" />
+            <text x="768" y="273" textAnchor="middle" fill="#1c1917" fontSize="12.5" fontWeight="700" fontFamily="JetBrains Mono">
               tx_o = {snapshot.tx.txPin} · {snapshot.tx.activeBitLabel}
             </text>
-            <text x="755" y="274" textAnchor="middle" fill="#78716c" fontSize="10" fontFamily="JetBrains Mono">
+            <text x="768" y="290" textAnchor="middle" fill="#57534e" fontSize="11" fontFamily="JetBrains Mono">
               os_cnt = {snapshot.tx.osCnt}/15 · parity = {snapshot.tx.parityBit}
             </text>
           </g>
@@ -892,33 +897,33 @@ export function UartRtlDiagram({
             onClick={() => handleSelectBlock('rx_sync')}
           >
             <rect
-              x="756"
-              y="366"
-              width="144"
-              height="106"
+              x="766"
+              y="376"
+              width="152"
+              height="116"
               rx="11"
-              fill="#FFFFFF"
+              fill="#F3EFE8"
               stroke={blockBorder('rx_sync', '#059669')}
               strokeWidth={blockStrokeWidth('rx_sync')}
             />
-            <text x="828" y="390" textAnchor="middle" fill="#065f46" fontSize="13" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="842" y="402" textAnchor="middle" fill="#065f46" fontSize="14.5" fontFamily="JetBrains Mono" fontWeight="700">
               2-FF Sync
             </text>
-            <text x="828" y="406" textAnchor="middle" fill="#78716c" fontSize="10" fontFamily="JetBrains Mono">
+            <text x="842" y="419" textAnchor="middle" fill="#57534e" fontSize="10.5" fontFamily="JetBrains Mono">
               CDC + Edge Detect
             </text>
 
-            <rect x="772" y="418" width="46" height="39" rx="6" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
-            <text x="795" y="431" textAnchor="middle" fill="#047857" fontSize="9" fontWeight="700" fontFamily="JetBrains Mono">FF1</text>
-            <text x="795" y="450" textAnchor="middle" fill="#1c1917" fontSize="15" fontFamily="JetBrains Mono" fontWeight="700">
+            <rect x="782" y="432" width="50" height="44" rx="6" fill="#d1fae5" stroke="#059669" strokeWidth="1.6" />
+            <text x="807" y="446" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono">FF1</text>
+            <text x="807" y="468" textAnchor="middle" fill="#1c1917" fontSize="16.5" fontFamily="JetBrains Mono" fontWeight="700">
               {snapshot.rx.syncFF1}
             </text>
 
-            <path d="M 818 437 L 838 437" stroke="#059669" strokeWidth="2.2" />
+            <path d="M 832 454 L 852 454" stroke="#059669" strokeWidth="2.4" />
 
-            <rect x="838" y="418" width="46" height="39" rx="6" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
-            <text x="861" y="431" textAnchor="middle" fill="#047857" fontSize="9" fontWeight="700" fontFamily="JetBrains Mono">FF2</text>
-            <text x="861" y="450" textAnchor="middle" fill="#1c1917" fontSize="15" fontFamily="JetBrains Mono" fontWeight="700">
+            <rect x="852" y="432" width="50" height="44" rx="6" fill="#d1fae5" stroke="#059669" strokeWidth="1.6" />
+            <text x="877" y="446" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono">FF2</text>
+            <text x="877" y="468" textAnchor="middle" fill="#1c1917" fontSize="16.5" fontFamily="JetBrains Mono" fontWeight="700">
               {snapshot.rx.syncFF2}
             </text>
           </g>
@@ -931,32 +936,32 @@ export function UartRtlDiagram({
             onClick={() => handleSelectBlock('uart_rx')}
           >
             <rect
-              x="478"
-              y="328"
-              width="224"
-              height="164"
+              x="482"
+              y="340"
+              width="230"
+              height="172"
               rx="12"
-              fill="#FFFFFF"
+              fill="#F3EFE8"
               stroke={blockBorder('uart_rx', '#059669')}
               strokeWidth={blockStrokeWidth('uart_rx')}
             />
-            <text x="496" y="352" fill="#1c1917" fontSize="14" fontFamily="JetBrains Mono" fontWeight="700">
+            <text x="500" y="366" fill="#1c1917" fontSize="16" fontFamily="JetBrains Mono" fontWeight="700">
               uart_rx
             </text>
             <rect
-              x="612"
-              y="336"
-              width="74"
-              height="22"
+              x="616"
+              y="348"
+              width="80"
+              height="24"
               rx="6"
-              fill={snapshot.rx.state === 'ST_IDLE' ? '#f5f5f4' : '#059669'}
+              fill={snapshot.rx.state === 'ST_IDLE' ? '#e5dfd4' : '#059669'}
             />
             <text
-              x="649"
-              y="351"
+              x="656"
+              y="365"
               textAnchor="middle"
-              fill={snapshot.rx.state === 'ST_IDLE' ? '#57534e' : '#ffffff'}
-              fontSize="10.5"
+              fill={snapshot.rx.state === 'ST_IDLE' ? '#44403c' : '#ffffff'}
+              fontSize="12"
               fontFamily="JetBrains Mono"
               fontWeight="700"
             >
@@ -964,53 +969,53 @@ export function UartRtlDiagram({
             </text>
 
             {/* 16x Oversampling progress bar */}
-            <text x="496" y="375" fill="#57534e" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="500" y="388" fill="#44403c" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono">
               16× Sample: os={snapshot.rx.osCnt}/15{' '}
               {snapshot.rx.isSampling ? '● HIT!' : ''}
             </text>
-            <rect x="496" y="382" width="188" height="11" rx="5.5" fill="#f5f5f4" stroke="#d6d3d1" />
+            <rect x="500" y="395" width="194" height="12" rx="6" fill="#e5dfd4" stroke="#c9bfae" />
             <rect
-              x="496"
-              y="382"
-              width={Math.max(6, ((snapshot.rx.osCnt + 1) / 16) * 188)}
-              height="11"
-              rx="5.5"
+              x="500"
+              y="395"
+              width={Math.max(8, ((snapshot.rx.osCnt + 1) / 16) * 194)}
+              height="12"
+              rx="6"
               fill={snapshot.rx.isSampling ? '#d97706' : '#059669'}
             />
             <line
-              x1={496 + (9 / 16) * 188}
-              y1="378"
-              x2={496 + (9 / 16) * 188}
-              y2="397"
+              x1={500 + (9 / 16) * 194}
+              y1="391"
+              x2={500 + (9 / 16) * 194}
+              y2="411"
               stroke="#ea580c"
-              strokeWidth="2"
+              strokeWidth="2.2"
             />
 
             {/* RX Shift Register */}
-            <text x="496" y="412" fill="#57534e" fontSize="10" fontWeight="600" fontFamily="JetBrains Mono">
+            <text x="500" y="427" fill="#44403c" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono">
               rx_shift ({snapshot.rx.sampledCount}/{dataBits}) = {toHex8(snapshot.rx.shiftReg)}
             </text>
             {rxShiftBits.map((bit, i) => {
-              const cellX = 496 + i * 23.5;
+              const cellX = 500 + i * 24.4;
               const bitPos = dataBits - 1 - i;
               const captured = bitPos < snapshot.rx.sampledCount;
               return (
                 <g key={i}>
                   <rect
                     x={cellX}
-                    y="418"
-                    width="20.5"
-                    height="32"
-                    rx="4"
-                    fill={captured ? '#ecfdf5' : '#FAF8F5'}
-                    stroke={captured ? '#059669' : '#d6d3d1'}
+                    y="434"
+                    width="21.5"
+                    height="35"
+                    rx="4.5"
+                    fill={captured ? '#d1fae5' : '#EBE5DC'}
+                    stroke={captured ? '#059669' : '#c9bfae'}
                   />
                   <text
-                    x={cellX + 10.2}
-                    y="438"
+                    x={cellX + 10.7}
+                    y="456"
                     textAnchor="middle"
-                    fill={captured ? '#065f46' : '#a8a29e'}
-                    fontSize="12"
+                    fill={captured ? '#064e3b' : '#9a8e7d'}
+                    fontSize="13.5"
                     fontFamily="JetBrains Mono"
                     fontWeight="700"
                   >
@@ -1020,13 +1025,13 @@ export function UartRtlDiagram({
               );
             })}
 
-            <rect x="496" y="458" width="188" height="24" rx="6" fill="#FAF8F5" stroke="#e7e2da" />
+            <rect x="500" y="476" width="194" height="26" rx="6" fill="#EBE5DC" stroke="#d2c8b8" />
             <text
-              x="590"
-              y="474"
+              x="597"
+              y="494"
               textAnchor="middle"
-              fill={snapshot.rx.rxValid ? '#047857' : '#78716c'}
-              fontSize="10"
+              fill={snapshot.rx.rxValid ? '#065f46' : '#57534e'}
+              fontSize="11"
               fontFamily="JetBrains Mono"
               fontWeight="700"
             >
@@ -1043,21 +1048,21 @@ export function UartRtlDiagram({
               filter="url(#tokenShadow)"
             >
               <rect
-                x="-40"
-                y="-15"
-                width="80"
-                height="30"
-                rx="15"
+                x="-46"
+                y="-17"
+                width="92"
+                height="34"
+                rx="17"
                 fill={snapshot.line.noiseInjected ? '#e11d48' : '#ea580c'}
-                stroke="#ffffff"
-                strokeWidth="2"
+                stroke="#f3efe8"
+                strokeWidth="2.2"
               />
               <text
                 x="0"
-                y="4"
+                y="4.5"
                 textAnchor="middle"
                 fill="#ffffff"
-                fontSize="11.5"
+                fontSize="12.5"
                 fontFamily="JetBrains Mono"
                 fontWeight="700"
               >
@@ -1067,53 +1072,53 @@ export function UartRtlDiagram({
             </g>
           )}
 
-          {/* APB write moving byte token */}
+          {/* APB write token */}
           {isActive('apb_bus') && (
             <g
               transform={`translate(${apbWrTokenPos.x}, ${apbWrTokenPos.y})`}
               filter="url(#tokenShadow)"
             >
-              <rect x="-24" y="-11" width="48" height="22" rx="11" fill="#2563eb" stroke="#ffffff" strokeWidth="1.8" />
-              <text x="0" y="3.5" textAnchor="middle" fill="#ffffff" fontSize="10" fontFamily="JetBrains Mono" fontWeight="700">
+              <rect x="-29" y="-12" width="58" height="24" rx="12" fill="#2563eb" stroke="#f3efe8" strokeWidth="2" />
+              <text x="0" y="4" textAnchor="middle" fill="#ffffff" fontSize="11.5" fontFamily="JetBrains Mono" fontWeight="700">
                 {snapshot.apb.pwdata > 0xff ? toHex16(snapshot.apb.pwdata) : toHex8(snapshot.apb.pwdata)}
               </text>
             </g>
           )}
 
-          {/* APB read moving byte token */}
+          {/* APB read token */}
           {isActive('apb_prdata') && (
             <g
               transform={`translate(${apbRdTokenPos.x}, ${apbRdTokenPos.y})`}
               filter="url(#tokenShadow)"
             >
-              <rect x="-24" y="-11" width="48" height="22" rx="11" fill="#d97706" stroke="#ffffff" strokeWidth="1.8" />
-              <text x="0" y="3.5" textAnchor="middle" fill="#ffffff" fontSize="10" fontFamily="JetBrains Mono" fontWeight="700">
+              <rect x="-29" y="-12" width="58" height="24" rx="12" fill="#d97706" stroke="#f3efe8" strokeWidth="2" />
+              <text x="0" y="4" textAnchor="middle" fill="#ffffff" fontSize="11.5" fontFamily="JetBrains Mono" fontWeight="700">
                 {toHex8(snapshot.apb.prdata)}
               </text>
             </g>
           )}
 
-          {/* TDR -> TX Shift moving byte token */}
+          {/* TDR -> TX Shift token */}
           {isActive('regs_to_tx_data') && (
             <g
               transform={`translate(${tdrTokenPos.x}, ${tdrTokenPos.y})`}
               filter="url(#tokenShadow)"
             >
-              <rect x="-25" y="-12" width="50" height="24" rx="12" fill="#ea580c" stroke="#ffffff" strokeWidth="1.8" />
-              <text x="0" y="4" textAnchor="middle" fill="#ffffff" fontSize="10.5" fontFamily="JetBrains Mono" fontWeight="700">
+              <rect x="-29" y="-13" width="58" height="26" rx="13" fill="#ea580c" stroke="#f3efe8" strokeWidth="2" />
+              <text x="0" y="4.5" textAnchor="middle" fill="#ffffff" fontSize="12" fontFamily="JetBrains Mono" fontWeight="700">
                 {toHex8(snapshot.regs.TDR)}
               </text>
             </g>
           )}
 
-          {/* RX -> RDR moving byte token */}
+          {/* RX -> RDR token */}
           {isActive('rx_to_regs_data') && (
             <g
               transform={`translate(${rxRegTokenPos.x}, ${rxRegTokenPos.y})`}
               filter="url(#tokenShadow)"
             >
-              <rect x="-25" y="-12" width="50" height="24" rx="12" fill="#059669" stroke="#ffffff" strokeWidth="1.8" />
-              <text x="0" y="4" textAnchor="middle" fill="#ffffff" fontSize="10.5" fontFamily="JetBrains Mono" fontWeight="700">
+              <rect x="-29" y="-13" width="58" height="26" rx="13" fill="#059669" stroke="#f3efe8" strokeWidth="2" />
+              <text x="0" y="4.5" textAnchor="middle" fill="#ffffff" fontSize="12" fontFamily="JetBrains Mono" fontWeight="700">
                 {toHex8(snapshot.rx.shiftReg)}
               </text>
             </g>
@@ -1125,8 +1130,8 @@ export function UartRtlDiagram({
               transform={`translate(${syncTokenPos.x}, ${syncTokenPos.y})`}
               filter="url(#tokenShadow)"
             >
-              <rect x="-20" y="-10" width="40" height="20" rx="10" fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
-              <text x="0" y="3.5" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontFamily="JetBrains Mono" fontWeight="700">
+              <rect x="-24" y="-12" width="48" height="24" rx="12" fill="#059669" stroke="#f3efe8" strokeWidth="1.8" />
+              <text x="0" y="4" textAnchor="middle" fill="#ffffff" fontSize="11" fontFamily="JetBrains Mono" fontWeight="700">
                 {snapshot.rx.fallEdge ? 'FALL' : `b=${snapshot.rx.syncFF2}`}
               </text>
             </g>
@@ -1135,20 +1140,20 @@ export function UartRtlDiagram({
       </div>
 
       {/* Smart Collapsible Port Inspector */}
-      <div className="border-t border-stone-200 bg-[#FAF8F5] px-3.5 py-2 space-y-2">
+      <div className="border-t border-[#D2C8B8] bg-[#EBE5DC] px-3.5 py-2.5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-orange-200 bg-orange-50 text-orange-600 shrink-0">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-orange-300 bg-[#FDEBD6] text-orange-700 shrink-0">
               {selectedBlock === 'cpu_apb' ? (
-                <Cpu className="h-3.5 w-3.5" />
+                <Cpu className="h-4 w-4" />
               ) : (
-                <Zap className="h-3.5 w-3.5" />
+                <Zap className="h-4 w-4" />
               )}
             </span>
-            <span className="font-mono text-xs font-bold text-stone-900 shrink-0">
+            <span className="font-mono text-[13px] font-bold text-stone-900 shrink-0">
               {blockDef.title}
             </span>
-            <span className="text-[11px] text-stone-600 truncate">
+            <span className="text-xs text-stone-700 truncate">
               {tr(blockDef.subtitle, locale)}
             </span>
           </div>
@@ -1157,7 +1162,7 @@ export function UartRtlDiagram({
             <button
               type="button"
               onClick={() => setPortsExpanded((e) => !e)}
-              className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-white px-2 py-1 text-[10.5px] font-medium text-stone-700 hover:border-orange-300 hover:text-orange-700 transition"
+              className="inline-flex items-center gap-1 rounded-md border border-[#C9BFAE] bg-[#F3EFE8] px-2.5 py-1 text-xs font-semibold text-stone-800 hover:border-orange-400 hover:text-orange-800 transition"
             >
               {portsExpanded
                 ? locale === 'vi'
@@ -1167,9 +1172,9 @@ export function UartRtlDiagram({
                   ? `Cổng I/O (${blockDef.ports.length})`
                   : `I/O Ports (${blockDef.ports.length})`}
               {portsExpanded ? (
-                <ChevronUp className="h-3 w-3" />
+                <ChevronUp className="h-3.5 w-3.5" />
               ) : (
-                <ChevronDown className="h-3 w-3" />
+                <ChevronDown className="h-3.5 w-3.5" />
               )}
             </button>
 
@@ -1177,39 +1182,39 @@ export function UartRtlDiagram({
               <button
                 type="button"
                 onClick={() => onJumpToHdl(blockDef.hdlModule!)}
-                className="inline-flex items-center gap-1 rounded-md border border-orange-300 bg-orange-50 px-2 py-1 text-[10.5px] font-mono font-semibold text-orange-700 hover:bg-orange-100 transition"
+                className="inline-flex items-center gap-1 rounded-md border border-orange-400 bg-[#FDEBD6] px-2.5 py-1 text-xs font-mono font-bold text-orange-800 hover:bg-orange-200/80 transition"
               >
                 {blockDef.hdlModule}.sv
-                <ArrowUpRight className="h-3 w-3" />
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
         </div>
 
         {portsExpanded && (
-          <div className="space-y-2 pt-1 border-t border-stone-200/80">
-            <p className="text-[11.5px] text-stone-600 leading-snug">
+          <div className="space-y-2 pt-2 border-t border-[#D2C8B8]">
+            <p className="text-xs text-stone-700 leading-relaxed">
               {tr(blockDef.summary, locale)}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
               {blockDef.ports.map((port) => (
                 <div
                   key={port.name}
-                  className="rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-[10.5px]"
+                  className="rounded-md border border-[#D2C8B8] bg-[#F3EFE8] px-2.5 py-2 text-xs"
                 >
                   <div className="flex items-center justify-between gap-1.5 font-mono">
                     <span className="font-bold text-stone-900 truncate">{port.name}</span>
                     <span
-                      className={`shrink-0 rounded px-1 py-0.5 text-[9px] font-bold ${
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
                         port.direction === 'input'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-orange-50 text-orange-700 border border-orange-200'
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          : 'bg-[#FDEBD6] text-orange-800 border border-orange-300'
                       }`}
                     >
                       {port.direction === 'input' ? 'IN' : 'OUT'} {port.widthLabel}
                     </span>
                   </div>
-                  <p className="text-stone-600 leading-tight mt-0.5">
+                  <p className="text-stone-700 leading-snug mt-1">
                     {tr(port.description, locale)}
                   </p>
                 </div>

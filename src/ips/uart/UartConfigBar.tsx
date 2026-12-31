@@ -55,16 +55,16 @@ export function UartConfigBar({
   };
 
   return (
-    <section className="rounded-xl border border-stone-200 bg-white px-3 py-2 shadow-xs flex flex-wrap items-center justify-between gap-2">
+    <section className="rounded-xl border border-[#D2C8B8] bg-[#F3EFE8] px-3.5 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-orange-700 pr-2 border-r border-stone-200">
-          <SlidersHorizontal className="h-3.5 w-3.5" />
+        <div className="flex items-center gap-1.5 text-[13px] font-bold text-orange-800 pr-2.5 border-r border-[#D2C8B8]">
+          <SlidersHorizontal className="h-4 w-4" />
           <span>{locale === 'vi' ? 'Cấu hình' : 'Config'}</span>
         </div>
 
         {/* TX Byte */}
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="text-[11px] font-medium text-stone-500">TX:</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-semibold text-stone-600">TX:</span>
           <input
             type="text"
             defaultValue={toHex8(config.txByte)}
@@ -73,10 +73,10 @@ export function UartConfigBar({
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleHexInput(e.currentTarget.value);
             }}
-            className="w-14 rounded-md border border-stone-300 bg-[#FAF8F5] px-1.5 py-0.5 text-xs font-mono font-semibold text-orange-700 focus:border-orange-500 focus:outline-none"
+            className="w-16 rounded-md border border-[#C6BBA8] bg-[#EBE5DC] px-2 py-1 text-[13px] font-mono font-bold text-orange-800 focus:border-orange-500 focus:outline-none"
             title={locale === 'vi' ? 'Nhập mã hex (vd: 0x41) rồi nhấn Enter' : 'Enter hex byte (e.g., 0x41) and press Enter'}
           />
-          <span className="text-[10px] font-mono text-stone-500 hidden sm:inline mr-0.5">
+          <span className="text-xs font-mono text-stone-600 hidden sm:inline mr-0.5">
             {formatAscii(config.txByte)}
           </span>
           {BYTE_PRESETS.map((p) => (
@@ -84,10 +84,10 @@ export function UartConfigBar({
               key={p.value}
               type="button"
               onClick={() => onChange({ ...config, txByte: p.value })}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-mono border transition ${
+              className={`rounded px-2 py-0.5 text-xs font-mono border transition ${
                 config.txByte === p.value
-                  ? 'border-orange-500 bg-orange-50 text-orange-700 font-semibold'
-                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 hover:text-stone-900'
+                  ? 'border-orange-500 bg-[#FDEBD6] text-orange-800 font-bold'
+                  : 'border-[#D2C8B8] bg-[#EBE5DC] text-stone-700 hover:border-stone-400 hover:text-stone-950'
               }`}
             >
               {p.label}
@@ -95,7 +95,7 @@ export function UartConfigBar({
           ))}
         </div>
 
-        <span className="hidden lg:inline h-4 w-px bg-stone-200" />
+        <span className="hidden lg:inline h-4 w-px bg-[#D2C8B8]" />
 
         {/* Frame format */}
         <div className="flex items-center gap-1">
@@ -116,10 +116,10 @@ export function UartConfigBar({
                     stopBits: fp.stopBits,
                   })
                 }
-                className={`rounded px-1.5 py-0.5 text-[10.5px] font-mono border transition ${
+                className={`rounded px-2 py-0.5 text-xs font-mono border transition ${
                   active
-                    ? 'border-orange-500 bg-orange-50 text-orange-700 font-semibold'
-                    : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-300 hover:text-stone-900'
+                    ? 'border-orange-500 bg-[#FDEBD6] text-orange-800 font-bold'
+                    : 'border-[#D2C8B8] bg-[#EBE5DC] text-stone-700 hover:border-stone-400 hover:text-stone-950'
                 }`}
               >
                 {fp.label}
@@ -128,14 +128,14 @@ export function UartConfigBar({
           })}
         </div>
 
-        <span className="hidden lg:inline h-4 w-px bg-stone-200" />
+        <span className="hidden lg:inline h-4 w-px bg-[#D2C8B8]" />
 
         {/* Baudrate + BRR readout */}
         <div className="flex items-center gap-1.5">
           <select
             value={config.baudRate}
             onChange={(e) => onChange({ ...config, baudRate: Number(e.target.value) as UartBaud })}
-            className="rounded-md border border-stone-300 bg-[#FAF8F5] px-1.5 py-0.5 text-xs font-mono text-stone-800 focus:border-orange-500 focus:outline-none"
+            className="rounded-md border border-[#C6BBA8] bg-[#EBE5DC] px-2 py-1 text-xs font-mono font-semibold text-stone-800 focus:border-orange-500 focus:outline-none"
           >
             {BAUD_OPTIONS.map((b) => (
               <option key={b} value={b}>
@@ -143,8 +143,8 @@ export function UartConfigBar({
               </option>
             ))}
           </select>
-          <span className="hidden 2xl:inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-blue-700">
-            <Zap className="h-3 w-3" />
+          <span className="hidden 2xl:inline-flex items-center gap-1 rounded-md border border-blue-300 bg-blue-100/75 px-2 py-0.5 text-xs font-mono font-semibold text-blue-800">
+            <Zap className="h-3.5 w-3.5" />
             BRR={toHex16(brrInfo.brr)}
           </span>
         </div>
@@ -153,7 +153,7 @@ export function UartConfigBar({
       {/* Right: Fault injection & IRQ toggle */}
       <div className="flex flex-wrap items-center gap-1.5">
         <AlertTriangle
-          className={`h-3.5 w-3.5 ${config.fault !== 'none' ? 'text-rose-600' : 'text-stone-400'}`}
+          className={`h-4 w-4 ${config.fault !== 'none' ? 'text-rose-700' : 'text-stone-500'}`}
         />
         {FAULT_OPTIONS.map((f) => {
           const active = config.fault === f.id;
@@ -162,12 +162,12 @@ export function UartConfigBar({
               key={f.id}
               type="button"
               onClick={() => onChange({ ...config, fault: f.id })}
-              className={`rounded px-1.5 py-0.5 text-[10.5px] font-medium border transition ${
+              className={`rounded px-2 py-0.5 text-xs font-semibold border transition ${
                 active
                   ? f.id === 'none'
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700 font-semibold'
-                    : 'border-rose-500 bg-rose-50 text-rose-700 font-semibold'
-                  : 'border-stone-200 bg-stone-50 text-stone-600 hover:text-stone-900'
+                    ? 'border-emerald-600 bg-emerald-100 text-emerald-800'
+                    : 'border-rose-500 bg-rose-100 text-rose-800'
+                  : 'border-[#D2C8B8] bg-[#EBE5DC] text-stone-700 hover:text-stone-950'
               }`}
             >
               {locale === 'vi' ? f.labelVi : f.labelEn}
@@ -178,19 +178,19 @@ export function UartConfigBar({
         <button
           type="button"
           onClick={() => onChange({ ...config, rxneInterruptEnable: !config.rxneInterruptEnable })}
-          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-mono font-medium transition ${
+          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-mono font-semibold transition ${
             config.rxneInterruptEnable
-              ? 'border-amber-400 bg-amber-50 text-amber-800'
-              : 'border-stone-200 bg-stone-50 text-stone-400 hover:text-stone-700'
+              ? 'border-amber-500 bg-amber-100 text-amber-900'
+              : 'border-[#D2C8B8] bg-[#EBE5DC] text-stone-500 hover:text-stone-800'
           }`}
           title="CR1.RXNEIE"
         >
-          <Bell className="h-3 w-3" />
+          <Bell className="h-3.5 w-3.5" />
           IE={config.rxneInterruptEnable ? '1' : '0'}
         </button>
 
         {config.fault === 'parity_noise' && config.parity === 'none' && effectiveParity === 'even' && (
-          <span className="text-[10px] font-mono font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded px-1.5 py-0.5">
+          <span className="text-[11px] font-mono font-bold text-rose-800 bg-rose-100 border border-rose-300 rounded px-1.5 py-0.5">
             {locale === 'vi' ? 'Auto Even' : 'Auto Even'}
           </span>
         )}
