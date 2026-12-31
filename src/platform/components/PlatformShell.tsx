@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Cpu, Github, Globe, Layers, X } from 'lucide-react';
+import { Columns2, Cpu, Github, Globe, Layers, LayoutPanelTop, X } from 'lucide-react';
 import { PLATFORM_STRINGS, tr, type Locale } from '../i18n';
-import type { IpModuleMeta } from '../types';
+import type { IpModuleMeta, LayoutMode } from '../types';
 
 interface PlatformShellProps {
   modules: IpModuleMeta[];
@@ -9,6 +9,8 @@ interface PlatformShellProps {
   onSelectModule: (id: string) => void;
   locale: Locale;
   onToggleLocale: (locale: Locale) => void;
+  layoutMode: LayoutMode;
+  onChangeLayoutMode: (mode: LayoutMode) => void;
   children: ReactNode;
 }
 
@@ -20,6 +22,8 @@ export function PlatformShell({
   onSelectModule,
   locale,
   onToggleLocale,
+  layoutMode,
+  onChangeLayoutMode,
   children,
 }: PlatformShellProps) {
   const [plannedModal, setPlannedModal] = useState<IpModuleMeta | null>(null);
@@ -87,6 +91,40 @@ export function PlatformShell({
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* Layout switcher: Split 50/50 vs Classic v1 */}
+            <div
+              className="flex items-center rounded-lg border border-[#D2C8B8] bg-[#E5DFD4] p-0.5"
+              role="group"
+              aria-label="Layout mode"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeLayoutMode('split')}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
+                  layoutMode === 'split'
+                    ? 'bg-[#F3EFE8] text-orange-800 shadow-xs border border-orange-300'
+                    : 'text-stone-600 hover:text-stone-900 border border-transparent'
+                }`}
+                title={locale === 'vi' ? 'Chia đôi 50/50 (Trái / Phải)' : '50/50 Split (Left / Right)'}
+              >
+                <Columns2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{locale === 'vi' ? 'Chia đôi' : 'Split'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeLayoutMode('classic')}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition ${
+                  layoutMode === 'classic'
+                    ? 'bg-[#F3EFE8] text-orange-800 shadow-xs border border-orange-300'
+                    : 'text-stone-600 hover:text-stone-900 border border-transparent'
+                }`}
+                title={locale === 'vi' ? 'Bản gốc 1 màn hình (Struct + RTL → Sóng → Code)' : 'Classic layout (Struct + RTL → Waveform → Code)'}
+              >
+                <LayoutPanelTop className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{locale === 'vi' ? 'Bản gốc' : 'Classic'}</span>
+              </button>
+            </div>
+
             <div
               className="flex items-center rounded-lg border border-[#D2C8B8] bg-[#E5DFD4] p-0.5"
               role="group"

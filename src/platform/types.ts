@@ -1,5 +1,6 @@
 import type { BiText } from './i18n';
 
+export type LayoutMode = 'split' | 'classic';
 export type RegisterAccess = 'RO' | 'RW' | 'RC_W0';
 
 export interface RegisterFieldDef {
