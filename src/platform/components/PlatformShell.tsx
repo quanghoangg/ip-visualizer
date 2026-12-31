@@ -25,23 +25,23 @@ export function PlatformShell({
   const [plannedModal, setPlannedModal] = useState<IpModuleMeta | null>(null);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto max-w-[1680px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.15)]">
-              <Cpu className="h-5 w-5" />
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900">
+      <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto max-w-[1720px] px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-sm shadow-orange-500/25">
+              <Cpu className="h-4.5 w-4.5" />
             </div>
-            <div>
+            <div className="leading-tight">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-semibold tracking-tight text-white">
+                <h1 className="text-sm sm:text-base font-bold tracking-tight text-stone-900">
                   {tr(PLATFORM_STRINGS.brandTitle, locale)}
                 </h1>
-                <span className="hidden sm:inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-mono font-medium text-cyan-300">
+                <span className="hidden sm:inline-flex items-center rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-mono font-semibold text-orange-700">
                   MULTI-IP
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-stone-500">
                 {tr(PLATFORM_STRINGS.brandSubtitle, locale)}
               </p>
             </div>
@@ -62,22 +62,22 @@ export function PlatformShell({
                       setPlannedModal(mod);
                     }
                   }}
-                  className={`group flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition border whitespace-nowrap ${
+                  className={`group flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition border whitespace-nowrap ${
                     isActive
-                      ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.18)]'
+                      ? 'border-orange-500 bg-orange-50 text-orange-700 font-semibold shadow-xs'
                       : isReady
-                        ? 'border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-500/50'
-                        : 'border-slate-800/80 bg-slate-900/50 text-slate-500 hover:text-slate-300 hover:border-slate-700'
+                        ? 'border-stone-200 bg-white text-stone-700 hover:border-orange-300'
+                        : 'border-stone-200/80 bg-stone-50 text-stone-500 hover:text-stone-700 hover:border-stone-300'
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isReady ? 'bg-emerald-400' : 'bg-slate-600'
+                      isReady ? 'bg-emerald-500' : 'bg-stone-300'
                     }`}
                   />
                   <span className="font-mono">{mod.shortName}</span>
                   {!isReady && (
-                    <span className="text-[9px] uppercase tracking-wider px-1 rounded bg-slate-800 text-slate-400">
+                    <span className="text-[9px] uppercase tracking-wider px-1 rounded bg-stone-200/70 text-stone-500">
                       {locale === 'vi' ? 'Sắp có' : 'Soon'}
                     </span>
                   )}
@@ -88,18 +88,18 @@ export function PlatformShell({
 
           <div className="flex items-center gap-2">
             <div
-              className="flex items-center rounded-lg border border-slate-700/80 bg-slate-900 p-0.5"
+              className="flex items-center rounded-lg border border-stone-200 bg-stone-100/80 p-0.5"
               role="group"
               aria-label="Language"
             >
-              <Globe className="h-3.5 w-3.5 text-slate-400 mx-1.5" />
+              <Globe className="h-3.5 w-3.5 text-stone-500 mx-1.5" />
               <button
                 type="button"
                 onClick={() => onToggleLocale('vi')}
-                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
                   locale === 'vi'
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    ? 'bg-white text-orange-700 shadow-xs border border-orange-200'
+                    : 'text-stone-500 hover:text-stone-800 border border-transparent'
                 }`}
               >
                 VI
@@ -107,10 +107,10 @@ export function PlatformShell({
               <button
                 type="button"
                 onClick={() => onToggleLocale('en')}
-                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
                   locale === 'en'
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    ? 'bg-white text-orange-700 shadow-xs border border-orange-200'
+                    : 'text-stone-500 hover:text-stone-800 border border-transparent'
                 }`}
               >
                 EN
@@ -121,7 +121,7 @@ export function PlatformShell({
               href={REPO_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:border-slate-500 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs text-stone-700 hover:text-orange-700 hover:border-orange-300 transition"
               title="GitHub Repository"
             >
               <Github className="h-3.5 w-3.5" />
@@ -131,12 +131,12 @@ export function PlatformShell({
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-[1680px] px-4 py-4 space-y-4">
+      <main className="flex-1 mx-auto w-full max-w-[1720px] px-4 py-3 space-y-3">
         {children}
       </main>
 
-      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-3 px-4">
-        <div className="mx-auto max-w-[1680px] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <footer className="border-t border-stone-200 bg-white/80 py-2.5 px-4">
+        <div className="mx-auto max-w-[1720px] flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500">
           <span>{tr(PLATFORM_STRINGS.footerNote, locale)}</span>
           <span className="font-mono">{tr(PLATFORM_STRINGS.keyboardHint, locale)}</span>
         </div>
@@ -144,23 +144,23 @@ export function PlatformShell({
 
       {plannedModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4"
           onClick={() => setPlannedModal(null)}
         >
           <div
-            className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-3"
+            className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-5 shadow-2xl space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-300">
+                <div className="h-9 w-9 rounded-lg bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
                   <Layers className="h-4.5 w-4.5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="text-sm font-bold text-stone-900">
                     {plannedModal.shortName} — {tr(PLATFORM_STRINGS.plannedModalTitle, locale)}
                   </h2>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-stone-500">
                     {tr(plannedModal.category, locale)} · {plannedModal.bus} · {plannedModal.hdl}
                   </p>
                 </div>
@@ -168,19 +168,19 @@ export function PlatformShell({
               <button
                 type="button"
                 onClick={() => setPlannedModal(null)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-md p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-stone-700 leading-relaxed">
               {tr(plannedModal.summary, locale)}
             </p>
-            <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 space-y-2">
-              <p className="text-[11px] text-slate-400">
+            <div className="rounded-lg border border-stone-200 bg-[#FAF8F5] p-3 space-y-2">
+              <p className="text-[11px] text-stone-500">
                 {tr(PLATFORM_STRINGS.plannedModalBody, locale)}
               </p>
-              <pre className="text-[11px] font-mono text-cyan-300 overflow-x-auto">
+              <pre className="text-[11px] font-mono text-orange-700 overflow-x-auto">
 {`src/ips/${plannedModal.id}/
   ├── registers.ts   // C struct + bitfields
   ├── ports.ts       // Block ports & metadata
@@ -193,7 +193,7 @@ export function PlatformShell({
               <button
                 type="button"
                 onClick={() => setPlannedModal(null)}
-                className="rounded-lg bg-cyan-500/20 border border-cyan-400/40 px-3 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-500/30 transition"
+                className="rounded-lg bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-orange-700 transition"
               >
                 {tr(PLATFORM_STRINGS.close, locale)}
               </button>

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Code2, Cpu, FileCode2, ListOrdered } from 'lucide-react';
 import { tr, type Locale } from '../../platform/i18n';
 import { TimelineControls } from '../../platform/components/TimelineControls';
 import { UartCodePanel, type CodeTabId } from './UartCodePanel';
@@ -13,31 +14,32 @@ interface UartVisualizerProps {
   locale: Locale;
 }
 
+type RightTabId = 'registers' | 'code' | 'events';
+
 export function UartVisualizer({ locale }: UartVisualizerProps) {
   const [config, setConfig] = useState<UartSimConfig>(DEFAULT_UART_CONFIG);
   const sim = useMemo(() => simulateUart(config), [config]);
 
   const [tick, setTick] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(0.5);
 
+  const [rightTab, setRightTab] = useState<RightTabId>('registers');
   const [codeTab, setCodeTab] = useState<CodeTabId>('sv');
   const [activeSvModule, setActiveSvModule] = useState<UartHdlModuleId>('uart_regs');
   const [autoFollowSv, setAutoFollowSv] = useState(true);
-  const codeSectionRef = useRef<HTMLDivElement | null>(null);
 
   const maxTick = Math.max(0, sim.snapshots.length - 1);
   const safeTick = Math.min(tick, maxTick);
   const snapshot = sim.snapshots[safeTick];
 
-  // Stop & rewind when config changes
   const handleConfigChange = (next: UartSimConfig) => {
     setIsPlaying(false);
     setConfig(next);
     setTick(0);
   };
 
-  // Playback timer
+  // Playback timer (base 240ms/tick -> 0.5x = ~480ms/tick)
   useEffect(() => {
     if (!isPlaying) return;
     const intervalMs = Math.max(35, Math.round(240 / speed));
@@ -91,14 +93,15 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
   };
 
   const handleJumpToHdl = (modId: UartHdlModuleId) => {
+    setRightTab('code');
     setCodeTab('sv');
     setAutoFollowSv(false);
     setActiveSvModule(modId);
-    codeSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      {/* Compact single-row config bar */}
       <UartConfigBar
         config={config}
         effectiveParity={sim.effectiveParity}
@@ -107,6 +110,7 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
         onChange={handleConfigChange}
       />
 
+      {/* Sticky timeline scrubber */}
       <TimelineControls
         tick={safeTick}
         totalTicks={sim.snapshots.length}
@@ -134,50 +138,121 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
         }}
       />
 
-      {/* Main 2-column engineering workbench: C Struct & Registers + Live RTL Diagram */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div className="xl:col-span-5">
-          <UartRegisterPanel snapshot={snapshot} locale={locale} />
-        </div>
-        <div className="xl:col-span-7">
+      {/* 2-Column Split Workbench:
+          Left (~58%): Large RTL Diagram + Logic Waveform
+          Right (~42%): Unified Tabbed Card [Registers | Code | Events] */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
+        <div className="xl:col-span-7 space-y-3.5">
           <UartRtlDiagram
             snapshot={snapshot}
             dataBits={config.dataBits}
             locale={locale}
             onJumpToHdl={handleJumpToHdl}
           />
+          <UartWaveform
+            snapshots={sim.snapshots}
+            phases={sim.phases}
+            tick={safeTick}
+            locale={locale}
+            onSeek={(next) => {
+              setIsPlaying(false);
+              setTick(next);
+            }}
+          />
         </div>
-      </div>
 
-      {/* Synchronized Waveform */}
-      <UartWaveform
-        snapshots={sim.snapshots}
-        phases={sim.phases}
-        tick={safeTick}
-        locale={locale}
-        onSeek={(next) => {
-          setIsPlaying(false);
-          setTick(next);
-        }}
-      />
+        <aside className="xl:col-span-5 xl:sticky xl:top-[198px] rounded-xl border border-stone-200 bg-white shadow-xs overflow-hidden">
+          {/* Unified right-panel tab bar */}
+          <div className="flex items-center border-b border-stone-200 bg-stone-50/80 px-2 pt-2 gap-1">
+            <button
+              type="button"
+              onClick={() => setRightTab('registers')}
+              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-semibold border-t border-x transition -mb-px ${
+                rightTab === 'registers'
+                  ? 'bg-white border-stone-200 text-orange-700 shadow-[0_-1px_0_#ea580c_inset]'
+                  : 'border-transparent text-stone-500 hover:text-stone-900'
+              }`}
+            >
+              <Cpu className="h-3.5 w-3.5" />
+              {locale === 'vi' ? 'Thanh ghi & Struct' : 'Registers & Struct'}
+            </button>
 
-      {/* Code & Event Trace */}
-      <div ref={codeSectionRef}>
-        <UartCodePanel
-          snapshot={snapshot}
-          events={sim.events}
-          locale={locale}
-          activeTab={codeTab}
-          activeSvModule={activeSvModule}
-          autoFollowSv={autoFollowSv}
-          onChangeTab={setCodeTab}
-          onChangeSvModule={setActiveSvModule}
-          onToggleAutoFollowSv={() => setAutoFollowSv((v) => !v)}
-          onSeek={(next) => {
-            setIsPlaying(false);
-            setTick(next);
-          }}
-        />
+            <button
+              type="button"
+              onClick={() => setRightTab('code')}
+              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-semibold border-t border-x transition -mb-px ${
+                rightTab === 'code'
+                  ? 'bg-white border-stone-200 text-orange-700 shadow-[0_-1px_0_#ea580c_inset]'
+                  : 'border-transparent text-stone-500 hover:text-stone-900'
+              }`}
+            >
+              {codeTab === 'c' ? (
+                <Code2 className="h-3.5 w-3.5" />
+              ) : (
+                <FileCode2 className="h-3.5 w-3.5" />
+              )}
+              {locale === 'vi' ? 'Code (.sv / C)' : 'Code (.sv / C)'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRightTab('events')}
+              className={`inline-flex items-center gap-1.5 rounded-t-lg px-3 py-2 text-xs font-semibold border-t border-x transition -mb-px ${
+                rightTab === 'events'
+                  ? 'bg-white border-stone-200 text-orange-700 shadow-[0_-1px_0_#ea580c_inset]'
+                  : 'border-transparent text-stone-500 hover:text-stone-900'
+              }`}
+            >
+              <ListOrdered className="h-3.5 w-3.5" />
+              {locale === 'vi'
+                ? `Nhật ký (${sim.events.length})`
+                : `Events (${sim.events.length})`}
+            </button>
+          </div>
+
+          {rightTab === 'registers' && (
+            <UartRegisterPanel snapshot={snapshot} locale={locale} embedded />
+          )}
+
+          {rightTab === 'code' && (
+            <UartCodePanel
+              snapshot={snapshot}
+              events={sim.events}
+              locale={locale}
+              activeTab={codeTab === 'events' ? 'sv' : codeTab}
+              activeSvModule={activeSvModule}
+              autoFollowSv={autoFollowSv}
+              embedded
+              onChangeTab={setCodeTab}
+              onChangeSvModule={setActiveSvModule}
+              onToggleAutoFollowSv={() => setAutoFollowSv((v) => !v)}
+              onSeek={(next) => {
+                setIsPlaying(false);
+                setTick(next);
+              }}
+            />
+          )}
+
+          {rightTab === 'events' && (
+            <UartCodePanel
+              snapshot={snapshot}
+              events={sim.events}
+              locale={locale}
+              activeTab="events"
+              activeSvModule={activeSvModule}
+              autoFollowSv={autoFollowSv}
+              embedded
+              eventsOnly
+              onChangeTab={setCodeTab}
+              onChangeSvModule={setActiveSvModule}
+              onToggleAutoFollowSv={() => setAutoFollowSv((v) => !v)}
+              onSeek={(next) => {
+                setIsPlaying(false);
+                setTick(next);
+              }}
+            />
+          )}
+        </aside>
       </div>
     </div>
   );

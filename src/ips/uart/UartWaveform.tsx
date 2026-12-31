@@ -13,10 +13,10 @@ interface UartWaveformProps {
   onSeek: (tick: number) => void;
 }
 
-const SVG_W = 1080;
-const LABEL_W = 112;
-const PLOT_W = SVG_W - LABEL_W - 16;
-const ROW_H = 30;
+const SVG_W = 1040;
+const LABEL_W = 116;
+const PLOT_W = SVG_W - LABEL_W - 14;
+const ROW_H = 29;
 const TOP_PAD = 24;
 
 interface TrackDef {
@@ -27,13 +27,13 @@ interface TrackDef {
 }
 
 const TRACKS: TrackDef[] = [
-  { id: 'tx_o', label: 'tx_o', color: '#22d3ee', valueOf: (s) => s.line.txLevel },
-  { id: 'rx_i', label: 'rx_i (wire)', color: '#34d399', valueOf: (s) => s.line.rxLevel },
-  { id: 'rx_sync', label: 'rx_sync_q[1]', color: '#a78bfa', valueOf: (s) => s.rx.syncFF2 },
-  { id: 'txe', label: 'SR.TXE', color: '#38bdf8', valueOf: (s) => ((s.regs.SR & UART_SR_TXE) ? 1 : 0) },
-  { id: 'tc', label: 'SR.TC', color: '#60a5fa', valueOf: (s) => ((s.regs.SR & UART_SR_TC) ? 1 : 0) },
-  { id: 'rxne', label: 'SR.RXNE', color: '#10b981', valueOf: (s) => ((s.regs.SR & UART_SR_RXNE) ? 1 : 0) },
-  { id: 'irq', label: 'irq_o', color: '#fbbf24', valueOf: (s) => s.irq },
+  { id: 'tx_o', label: 'tx_o', color: '#ea580c', valueOf: (s) => s.line.txLevel },
+  { id: 'rx_i', label: 'rx_i (wire)', color: '#059669', valueOf: (s) => s.line.rxLevel },
+  { id: 'rx_sync', label: 'rx_sync_q[1]', color: '#7c3aed', valueOf: (s) => s.rx.syncFF2 },
+  { id: 'txe', label: 'SR.TXE', color: '#2563eb', valueOf: (s) => ((s.regs.SR & UART_SR_TXE) ? 1 : 0) },
+  { id: 'tc', label: 'SR.TC', color: '#0284c7', valueOf: (s) => ((s.regs.SR & UART_SR_TC) ? 1 : 0) },
+  { id: 'rxne', label: 'SR.RXNE', color: '#0d9488', valueOf: (s) => ((s.regs.SR & UART_SR_RXNE) ? 1 : 0) },
+  { id: 'irq', label: 'irq_o', color: '#d97706', valueOf: (s) => s.irq },
 ];
 
 export function UartWaveform({
@@ -85,32 +85,32 @@ export function UartWaveform({
   const sampleTicks = snapshots.filter((s) => s.rx.isSampling).map((s) => s.tick);
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3.5 py-2.5 bg-slate-950/50">
+    <section className="rounded-xl border border-stone-200 bg-white shadow-xs overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-3.5 py-2 bg-[#FAF8F5]">
         <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-cyan-400" />
-          <h2 className="text-xs sm:text-sm font-semibold text-white">
+          <Activity className="h-4 w-4 text-orange-600" />
+          <h2 className="text-xs sm:text-sm font-bold text-stone-900">
             {locale === 'vi'
-              ? 'Đồ Thị Sóng Logic (Đồng Bộ Thanh Trượt)'
-              : 'Interactive Logic Waveform (Timeline Synced)'}
+              ? 'Đồ Thị Sóng Logic'
+              : 'Logic Waveform'}
           </h2>
         </div>
-        <div className="flex items-center gap-3 text-[10px] font-mono text-slate-400">
+        <div className="flex items-center gap-3 text-[10.5px] font-mono text-stone-500">
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-yellow-300" />
-            {locale === 'vi' ? 'Điểm lấy mẫu 16× RX' : '16× RX sample point'}
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-500 border border-white ring-1 ring-amber-400" />
+            {locale === 'vi' ? 'Điểm lấy mẫu RX 16×' : '16× RX sample'}
           </span>
-          <span>
-            {locale === 'vi' ? 'Nhấp/kéo trực tiếp trên đồ thị' : 'Click/drag waveform to scrub'}
+          <span className="hidden sm:inline">
+            {locale === 'vi' ? 'Nhấp/kéo để tua' : 'Click/drag to scrub'}
           </span>
         </div>
       </div>
 
-      <div className="p-2.5 bg-slate-950/40 overflow-x-auto">
+      <div className="p-2 bg-white overflow-x-auto">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_W} ${svgHeight}`}
-          className="w-full min-w-[720px] h-auto cursor-ew-resize select-none"
+          className="w-full min-w-[640px] h-auto cursor-ew-resize select-none"
           onClick={handlePointer}
           onMouseMove={(e) => {
             if (e.buttons === 1) handlePointer(e);
@@ -129,23 +129,24 @@ export function UartWaveform({
                   width={w}
                   height={TRACKS.length * ROW_H}
                   fill={p.color}
-                  opacity="0.06"
+                  opacity="0.07"
                 />
                 <line
                   x1={x1}
                   y1={TOP_PAD - 4}
                   x2={x1}
                   y2={TOP_PAD + TRACKS.length * ROW_H}
-                  stroke="#1e293b"
+                  stroke="#e7e2da"
                   strokeWidth="1"
                 />
-                {w >= 26 && (
+                {w >= 30 && (
                   <text
                     x={x1 + w / 2}
                     y={TOP_PAD - 8}
                     textAnchor="middle"
-                    fill="#94a3b8"
-                    fontSize="8.5"
+                    fill="#57534e"
+                    fontSize="9.5"
+                    fontWeight="600"
                     fontFamily="JetBrains Mono, monospace"
                   >
                     {p.shortLabel}
@@ -155,7 +156,7 @@ export function UartWaveform({
             );
           })}
 
-          {/* Track horizontal separators, labels & waveforms */}
+          {/* Track separators, labels & waveforms */}
           {TRACKS.map((track, idx) => {
             const baseY = TOP_PAD + idx * ROW_H;
             return (
@@ -163,19 +164,19 @@ export function UartWaveform({
                 <line
                   x1={LABEL_W}
                   y1={baseY + ROW_H}
-                  x2={SVG_W - 16}
+                  x2={SVG_W - 14}
                   y2={baseY + ROW_H}
-                  stroke="#1e293b"
-                  strokeWidth="0.75"
+                  stroke="#e7e2da"
+                  strokeWidth="1"
                 />
                 <text
                   x={LABEL_W - 10}
-                  y={baseY + ROW_H / 2 + 3.5}
+                  y={baseY + ROW_H / 2 + 4}
                   textAnchor="end"
                   fill={track.color}
-                  fontSize="10"
+                  fontSize="11"
                   fontFamily="JetBrains Mono, monospace"
-                  fontWeight="600"
+                  fontWeight="700"
                 >
                   {track.label}
                 </text>
@@ -183,7 +184,7 @@ export function UartWaveform({
                   d={buildPath(track, idx)}
                   fill="none"
                   stroke={track.color}
-                  strokeWidth="2"
+                  strokeWidth="2.2"
                   strokeLinejoin="miter"
                 />
               </g>
@@ -201,28 +202,28 @@ export function UartWaveform({
                   y1={TOP_PAD}
                   x2={x}
                   y2={TOP_PAD + 3 * ROW_H}
-                  stroke="#fde047"
+                  stroke="#d97706"
                   strokeWidth="1"
                   strokeDasharray="2 3"
-                  opacity="0.55"
+                  opacity="0.65"
                 />
-                <circle cx={x} cy={yBase} r="3" fill="#fde047" />
+                <circle cx={x} cy={yBase} r="3.5" fill="#d97706" stroke="#ffffff" strokeWidth="1.2" />
               </g>
             );
           })}
 
-          {/* Playhead */}
+          {/* Burnt-orange playhead */}
           <line
             x1={playheadX}
             y1={TOP_PAD - 14}
             x2={playheadX}
             y2={TOP_PAD + TRACKS.length * ROW_H + 4}
-            stroke="#22d3ee"
-            strokeWidth="2"
+            stroke="#ea580c"
+            strokeWidth="2.2"
           />
           <polygon
-            points={`${playheadX - 5},${TOP_PAD - 18} ${playheadX + 5},${TOP_PAD - 18} ${playheadX},${TOP_PAD - 11}`}
-            fill="#22d3ee"
+            points={`${playheadX - 5.5},${TOP_PAD - 18} ${playheadX + 5.5},${TOP_PAD - 18} ${playheadX},${TOP_PAD - 10}`}
+            fill="#ea580c"
           />
         </svg>
       </div>

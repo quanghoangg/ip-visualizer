@@ -15,6 +15,8 @@ interface UartCodePanelProps {
   activeTab: CodeTabId;
   activeSvModule: UartHdlModuleId;
   autoFollowSv: boolean;
+  embedded?: boolean;
+  eventsOnly?: boolean;
   onChangeTab: (tab: CodeTabId) => void;
   onChangeSvModule: (mod: UartHdlModuleId) => void;
   onToggleAutoFollowSv: () => void;
@@ -36,6 +38,8 @@ export function UartCodePanel({
   activeTab,
   activeSvModule,
   autoFollowSv,
+  embedded = false,
+  eventsOnly = false,
   onChangeTab,
   onChangeSvModule,
   onToggleAutoFollowSv,
@@ -43,6 +47,7 @@ export function UartCodePanel({
 }: UartCodePanelProps) {
   const [autoFollowC, setAutoFollowC] = useState(true);
 
+  const effectiveTab: CodeTabId = eventsOnly ? 'events' : activeTab;
   const displayedSvId = autoFollowSv ? snapshot.hdlFocus.moduleId : activeSvModule;
   const svModule = UART_HDL_MODULES[displayedSvId];
   const svLines = svModule.code.split('\n');
@@ -52,97 +57,107 @@ export function UartCodePanel({
   const cLines = C_DRIVER_CODE.split('\n');
   const cHighlight = autoFollowC ? snapshot.cDriverRange : null;
 
+  const wrapperClass = embedded
+    ? 'flex flex-col'
+    : 'rounded-xl border border-stone-200 bg-white shadow-xs overflow-hidden';
+
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 overflow-hidden">
-      {/* Top tab bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3 py-2 bg-slate-950/60">
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => onChangeTab('sv')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium border transition ${
-              activeTab === 'sv'
-                ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
-                : 'border-transparent text-slate-400 hover:text-white hover:bg-slate-800/70'
-            }`}
-          >
-            <FileCode2 className="h-3.5 w-3.5" />
-            SystemVerilog (.sv)
-          </button>
+    <section className={wrapperClass}>
+      {/* Sub-header toolbar */}
+      {!eventsOnly && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-3 py-2 bg-[#FAF8F5]">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onChangeTab('sv')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium border transition ${
+                effectiveTab === 'sv'
+                  ? 'border-orange-400 bg-orange-50 text-orange-800 font-semibold'
+                  : 'border-transparent text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+              }`}
+            >
+              <FileCode2 className="h-3.5 w-3.5" />
+              SystemVerilog (.sv)
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onChangeTab('c')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium border transition ${
-              activeTab === 'c'
-                ? 'border-blue-400/60 bg-blue-500/15 text-blue-200'
-                : 'border-transparent text-slate-400 hover:text-white hover:bg-slate-800/70'
-            }`}
-          >
-            <Code2 className="h-3.5 w-3.5" />
-            {locale === 'vi' ? 'C Driver & Struct' : 'C Driver & Struct'}
-          </button>
+            <button
+              type="button"
+              onClick={() => onChangeTab('c')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium border transition ${
+                effectiveTab === 'c'
+                  ? 'border-blue-400 bg-blue-50 text-blue-800 font-semibold'
+                  : 'border-transparent text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              {locale === 'vi' ? 'C Driver' : 'C Driver'}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onChangeTab('events')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium border transition ${
-              activeTab === 'events'
-                ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
-                : 'border-transparent text-slate-400 hover:text-white hover:bg-slate-800/70'
-            }`}
-          >
-            <ListOrdered className="h-3.5 w-3.5" />
-            {locale === 'vi' ? `Nhật ký sự kiện (${events.length})` : `Event Trace (${events.length})`}
-          </button>
+            {!embedded && (
+              <button
+                type="button"
+                onClick={() => onChangeTab('events')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium border transition ${
+                  effectiveTab === 'events'
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-800 font-semibold'
+                    : 'border-transparent text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+                }`}
+              >
+                <ListOrdered className="h-3.5 w-3.5" />
+                {locale === 'vi'
+                  ? `Nhật ký (${events.length})`
+                  : `Events (${events.length})`}
+              </button>
+            )}
+          </div>
+
+          {effectiveTab === 'sv' && (
+            <button
+              type="button"
+              onClick={onToggleAutoFollowSv}
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-mono font-medium transition ${
+                autoFollowSv
+                  ? 'border-orange-300 bg-orange-50 text-orange-700'
+                  : 'border-stone-200 bg-white text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              {autoFollowSv ? <Eye className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+              {autoFollowSv
+                ? locale === 'vi'
+                  ? 'Tự bám'
+                  : 'Auto'
+                : locale === 'vi'
+                  ? 'Giữ file'
+                  : 'Pinned'}
+            </button>
+          )}
+
+          {effectiveTab === 'c' && (
+            <button
+              type="button"
+              onClick={() => setAutoFollowC((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-mono font-medium transition ${
+                autoFollowC
+                  ? 'border-blue-300 bg-blue-50 text-blue-700'
+                  : 'border-stone-200 bg-white text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              {autoFollowC ? <Eye className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
+              {autoFollowC
+                ? locale === 'vi'
+                  ? 'Tự highlight'
+                  : 'Auto'
+                : locale === 'vi'
+                  ? 'Tĩnh'
+                  : 'Static'}
+            </button>
+          )}
         </div>
-
-        {activeTab === 'sv' && (
-          <button
-            type="button"
-            onClick={onToggleAutoFollowSv}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-mono transition ${
-              autoFollowSv
-                ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200'
-                : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {autoFollowSv ? <Eye className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-            {autoFollowSv
-              ? locale === 'vi'
-                ? 'Tự chuyển module'
-                : 'Auto-follow module'
-              : locale === 'vi'
-                ? 'Giữ module'
-                : 'Pinned module'}
-          </button>
-        )}
-
-        {activeTab === 'c' && (
-          <button
-            type="button"
-            onClick={() => setAutoFollowC((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-mono transition ${
-              autoFollowC
-                ? 'border-blue-400/50 bg-blue-500/15 text-blue-200'
-                : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            {autoFollowC ? <Eye className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-            {autoFollowC
-              ? locale === 'vi'
-                ? 'Tự highlight'
-                : 'Auto-highlight'
-              : locale === 'vi'
-                ? 'Tắt highlight'
-                : 'Static'}
-          </button>
-        )}
-      </div>
+      )}
 
       {/* SV Sub-tabs */}
-      {activeTab === 'sv' && (
-        <div className="flex items-center gap-1.5 px-3 py-2 border-b border-slate-800/80 bg-slate-950/30 overflow-x-auto">
+      {effectiveTab === 'sv' && (
+        <div className="flex items-center gap-1 px-3 py-1.5 border-b border-stone-200 bg-white overflow-x-auto">
           {SV_ORDER.map((modId) => {
             const mod = UART_HDL_MODULES[modId];
             const isActive = displayedSvId === modId;
@@ -155,15 +170,15 @@ export function UartCodePanel({
                   if (autoFollowSv) onToggleAutoFollowSv();
                   onChangeSvModule(modId);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-mono whitespace-nowrap transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10.5px] font-mono whitespace-nowrap transition ${
                   isActive
-                    ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
-                    : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                    ? 'border-orange-400 bg-orange-50 text-orange-800 font-semibold'
+                    : 'border-stone-200 bg-stone-50 text-stone-600 hover:text-stone-900'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    isSimHere ? 'bg-cyan-400 active-pulse' : 'bg-slate-700'
+                    isSimHere ? 'bg-orange-500 active-pulse' : 'bg-stone-300'
                   }`}
                 />
                 {mod.fileName}
@@ -173,27 +188,36 @@ export function UartCodePanel({
         </div>
       )}
 
-      {/* Body */}
-      <div className="max-h-[380px] overflow-auto bg-slate-950 font-mono text-[11.5px] leading-5">
-        {activeTab === 'sv' && (
+      {/* Body: warm light datasheet paper surface */}
+      <div
+        className={`${
+          embedded ? 'max-h-[590px]' : 'max-h-[380px]'
+        } overflow-auto bg-[#FAF8F5] font-mono text-[11.5px] leading-[1.6]`}
+      >
+        {effectiveTab === 'sv' && (
           <table className="w-full border-collapse">
             <tbody>
               {svLines.map((line, i) => {
                 const lineNum = i + 1;
-                const isHl = svHighlight && lineNum >= svHighlight.start && lineNum <= svHighlight.end;
+                const isHl =
+                  svHighlight && lineNum >= svHighlight.start && lineNum <= svHighlight.end;
                 return (
                   <tr
                     key={lineNum}
                     className={
                       isHl
-                        ? 'bg-cyan-500/15 border-l-2 border-l-cyan-400'
-                        : 'hover:bg-slate-900/60 border-l-2 border-l-transparent'
+                        ? 'bg-orange-100/85 border-l-[3px] border-l-orange-600'
+                        : 'hover:bg-stone-100/80 border-l-[3px] border-l-transparent'
                     }
                   >
-                    <td className="select-none text-right px-3 py-0 text-slate-600 w-10 align-top">
+                    <td className="select-none text-right px-2.5 py-0 text-stone-400 w-9 align-top">
                       {lineNum}
                     </td>
-                    <td className={`pr-4 whitespace-pre ${isHl ? 'text-cyan-100' : 'text-slate-300'}`}>
+                    <td
+                      className={`pr-3 whitespace-pre ${
+                        isHl ? 'text-stone-950 font-semibold' : 'text-stone-800'
+                      }`}
+                    >
                       {line || ' '}
                     </td>
                   </tr>
@@ -203,25 +227,30 @@ export function UartCodePanel({
           </table>
         )}
 
-        {activeTab === 'c' && (
+        {effectiveTab === 'c' && (
           <table className="w-full border-collapse">
             <tbody>
               {cLines.map((line, i) => {
                 const lineNum = i + 1;
-                const isHl = cHighlight && lineNum >= cHighlight.start && lineNum <= cHighlight.end;
+                const isHl =
+                  cHighlight && lineNum >= cHighlight.start && lineNum <= cHighlight.end;
                 return (
                   <tr
                     key={lineNum}
                     className={
                       isHl
-                        ? 'bg-blue-500/18 border-l-2 border-l-blue-400'
-                        : 'hover:bg-slate-900/60 border-l-2 border-l-transparent'
+                        ? 'bg-blue-100/80 border-l-[3px] border-l-blue-600'
+                        : 'hover:bg-stone-100/80 border-l-[3px] border-l-transparent'
                     }
                   >
-                    <td className="select-none text-right px-3 py-0 text-slate-600 w-10 align-top">
+                    <td className="select-none text-right px-2.5 py-0 text-stone-400 w-9 align-top">
                       {lineNum}
                     </td>
-                    <td className={`pr-4 whitespace-pre ${isHl ? 'text-blue-100' : 'text-slate-300'}`}>
+                    <td
+                      className={`pr-3 whitespace-pre ${
+                        isHl ? 'text-stone-950 font-semibold' : 'text-stone-800'
+                      }`}
+                    >
                       {line || ' '}
                     </td>
                   </tr>
@@ -231,8 +260,8 @@ export function UartCodePanel({
           </table>
         )}
 
-        {activeTab === 'events' && (
-          <div className="divide-y divide-slate-800/80 font-sans">
+        {effectiveTab === 'events' && (
+          <div className="divide-y divide-stone-200 font-sans bg-white">
             {events.map((ev) => {
               const isCurrent = Math.abs(snapshot.tick - ev.tick) <= 2;
               return (
@@ -240,32 +269,32 @@ export function UartCodePanel({
                   key={ev.id}
                   type="button"
                   onClick={() => onSeek(ev.tick)}
-                  className={`w-full text-left px-4 py-2.5 flex items-start justify-between gap-3 transition ${
-                    isCurrent ? 'bg-cyan-500/12' : 'hover:bg-slate-900/80'
+                  className={`w-full text-left px-3.5 py-2.5 flex items-start justify-between gap-2.5 transition ${
+                    isCurrent ? 'bg-orange-50 border-l-[3px] border-l-orange-600' : 'hover:bg-stone-50 border-l-[3px] border-l-transparent'
                   }`}
                 >
-                  <div className="flex items-start gap-3 min-w-0">
-                    <span className="font-mono text-[11px] rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-cyan-300 shrink-0">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span className="font-mono text-[10.5px] font-semibold rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-orange-700 shrink-0">
                       T={ev.tick}
                     </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-white">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-bold text-stone-900">
                           {tr(ev.shortLabel, locale)}
                         </span>
                         {ev.register && (
-                          <span className="font-mono text-[10px] rounded bg-slate-800 px-1.5 py-0.5 text-slate-300 flex items-center gap-1">
+                          <span className="font-mono text-[10px] rounded bg-stone-100 border border-stone-200 px-1.5 py-0.5 text-stone-700 flex items-center gap-1">
                             <Cpu className="h-2.5 w-2.5" />
                             {ev.register}
                           </span>
                         )}
                         {ev.delta && (
-                          <span className="font-mono text-[10px] text-emerald-300">
+                          <span className="font-mono text-[10px] font-semibold text-emerald-700">
                             {ev.delta}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-400 mt-0.5 leading-snug">
+                      <p className="text-[11.5px] text-stone-600 mt-0.5 leading-snug">
                         {tr(ev.description, locale)}
                       </p>
                     </div>

@@ -31,11 +31,11 @@ interface TimelineControlsProps {
 const SPEED_OPTIONS = [0.1, 0.25, 0.5, 1, 2, 4];
 
 const EVENT_BADGE_COLORS: Record<SimEvent['category'], string> = {
-  cpu: 'border-blue-500/40 bg-blue-500/10 text-blue-200 hover:bg-blue-500/20',
-  tx: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20',
-  rx: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20',
-  irq: 'border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20',
-  error: 'border-rose-500/50 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25',
+  cpu: 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100',
+  tx: 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100',
+  rx: 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+  irq: 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100',
+  error: 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100',
 };
 
 export function TimelineControls({
@@ -59,23 +59,23 @@ export function TimelineControls({
   const progressPct = (tick / maxTick) * 100;
 
   return (
-    <section className="sticky top-[57px] z-30 rounded-xl border border-slate-700/80 bg-slate-900/95 backdrop-blur-md p-3 shadow-lg space-y-2.5">
-      {/* Row 1: playback controls + active narration */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-1.5">
+    <section className="sticky top-[53px] z-30 rounded-xl border border-stone-200 bg-white/95 backdrop-blur-md p-2.5 shadow-sm space-y-2">
+      {/* Row 1: playback controls + active readout */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={onReset}
-            className="rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-300 hover:text-white hover:border-slate-500 transition"
+            className="rounded-lg border border-stone-200 bg-stone-50 p-1.5 text-stone-600 hover:text-stone-900 hover:border-stone-300 transition"
             title={tr(PLATFORM_STRINGS.reset, locale)}
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-3.5 w-3.5" />
           </button>
 
           <button
             type="button"
             onClick={() => onStepBit(-1)}
-            className="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1.5 text-xs font-mono text-slate-300 hover:text-white hover:border-slate-500 transition flex items-center gap-0.5"
+            className="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-mono text-stone-600 hover:text-stone-900 hover:border-stone-300 transition flex items-center gap-0.5"
             title="-1 bit (-16 ticks)"
           >
             <SkipBack className="h-3.5 w-3.5" />
@@ -85,19 +85,19 @@ export function TimelineControls({
           <button
             type="button"
             onClick={() => onChangeTick(Math.max(0, tick - 1))}
-            className="rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-300 hover:text-white hover:border-slate-500 transition"
+            className="rounded-lg border border-stone-200 bg-stone-50 p-1.5 text-stone-600 hover:text-stone-900 hover:border-stone-300 transition"
             title="-1 tick"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-3.5 w-3.5" />
           </button>
 
           <button
             type="button"
             onClick={onTogglePlay}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition border ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition border shadow-xs ${
               isPlaying
-                ? 'border-amber-400/60 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30'
-                : 'border-cyan-400/60 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
+                ? 'border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                : 'border-orange-600 bg-orange-600 text-white hover:bg-orange-700'
             }`}
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -107,32 +107,32 @@ export function TimelineControls({
           <button
             type="button"
             onClick={() => onChangeTick(Math.min(maxTick, tick + 1))}
-            className="rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-300 hover:text-white hover:border-slate-500 transition"
+            className="rounded-lg border border-stone-200 bg-stone-50 p-1.5 text-stone-600 hover:text-stone-900 hover:border-stone-300 transition"
             title="+1 tick"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-3.5 w-3.5" />
           </button>
 
           <button
             type="button"
             onClick={() => onStepBit(1)}
-            className="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1.5 text-xs font-mono text-slate-300 hover:text-white hover:border-slate-500 transition flex items-center gap-0.5"
+            className="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-mono text-stone-600 hover:text-stone-900 hover:border-stone-300 transition flex items-center gap-0.5"
             title="+1 bit (+16 ticks)"
           >
             <span className="hidden sm:inline">1b</span>
             <SkipForward className="h-3.5 w-3.5" />
           </button>
 
-          <div className="ml-1 flex items-center rounded-lg border border-slate-700/80 bg-slate-950/70 p-0.5">
+          <div className="ml-1 flex items-center rounded-lg border border-stone-200 bg-stone-100 p-0.5">
             {SPEED_OPTIONS.map((opt) => (
               <button
                 key={opt}
                 type="button"
                 onClick={() => onChangeSpeed(opt)}
-                className={`rounded px-1.5 py-0.5 text-[11px] font-mono transition ${
+                className={`rounded px-1.5 py-0.5 text-[11px] font-mono font-medium transition ${
                   speed === opt
-                    ? 'bg-cyan-500/25 text-cyan-200'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-orange-600 text-white shadow-xs'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 {opt}×
@@ -142,18 +142,18 @@ export function TimelineControls({
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-cyan-300">
+          <span className="rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 font-semibold text-orange-700">
             {tr(PLATFORM_STRINGS.tick, locale)} {tick}/{maxTick}
           </span>
-          <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-slate-300">
+          <span className="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-stone-600">
             {bitTimeLabel}
           </span>
         </div>
       </div>
 
-      {/* Row 2: Scrubber with phase spans */}
-      <div className="space-y-1">
-        <div className="relative h-6 w-full rounded-md overflow-hidden border border-slate-700/80 bg-slate-950 flex items-center">
+      {/* Row 2: Scrubber with phase spans + milestones */}
+      <div className="space-y-1.5">
+        <div className="relative h-6 w-full rounded-md overflow-hidden border border-stone-200 bg-[#F5F2EC] flex items-center">
           <div className="absolute inset-0 flex">
             {phases.map((phase) => {
               const spanLen = phase.endTick - phase.startTick + 1;
@@ -165,13 +165,13 @@ export function TimelineControls({
                   style={{
                     width: `${widthPct}%`,
                     backgroundColor: phase.color,
-                    opacity: isCurrent ? 0.55 : 0.22,
+                    opacity: isCurrent ? 0.52 : 0.2,
                   }}
-                  className="h-full border-r border-slate-950/80 flex items-center justify-center overflow-hidden transition-opacity"
+                  className="h-full border-r border-white/80 flex items-center justify-center overflow-hidden transition-opacity"
                   title={`${tr(phase.label, locale)} (${phase.startTick}–${phase.endTick})`}
                 >
                   {widthPct >= 5.5 && (
-                    <span className="text-[9px] font-mono font-semibold text-white/90 truncate px-0.5 select-none">
+                    <span className="text-[9.5px] font-mono font-bold text-stone-900/90 truncate px-0.5 select-none">
                       {phase.shortLabel}
                     </span>
                   )}
@@ -179,9 +179,8 @@ export function TimelineControls({
               );
             })}
           </div>
-          {/* Progress edge line */}
           <div
-            className="absolute top-0 bottom-0 left-0 bg-cyan-400/10 pointer-events-none border-r border-cyan-300/70"
+            className="absolute top-0 bottom-0 left-0 bg-orange-500/12 pointer-events-none border-r-2 border-orange-600/80"
             style={{ width: `${progressPct}%` }}
           />
           <input
@@ -196,9 +195,8 @@ export function TimelineControls({
           />
         </div>
 
-        {/* Clickable milestone chips */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold shrink-0 mr-1">
+          <span className="text-[10px] uppercase tracking-wider text-stone-500 font-semibold shrink-0 mr-0.5">
             {tr(PLATFORM_STRINGS.milestones, locale)}:
           </span>
           {events.map((ev) => {
@@ -208,9 +206,9 @@ export function TimelineControls({
                 key={ev.id}
                 type="button"
                 onClick={() => onChangeTick(ev.tick)}
-                className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-mono transition ${
+                className={`shrink-0 rounded-md border px-2 py-0.5 text-[10.5px] font-mono font-medium transition ${
                   EVENT_BADGE_COLORS[ev.category]
-                } ${isNear ? 'ring-1 ring-white/70 font-semibold' : ''}`}
+                } ${isNear ? 'ring-2 ring-orange-500/50 font-bold' : ''}`}
                 title={`Tick ${ev.tick}: ${tr(ev.description, locale)}`}
               >
                 {tr(ev.shortLabel, locale)}
@@ -221,10 +219,10 @@ export function TimelineControls({
       </div>
 
       {/* Row 3: Live Narration Banner */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-        <span className="text-xs font-semibold text-cyan-300 shrink-0">{headline}</span>
-        <span className="hidden sm:inline text-slate-700">|</span>
-        <span className="text-xs text-slate-300 leading-snug">{detail}</span>
+      <div className="rounded-lg border border-orange-200/80 bg-orange-50/70 px-3 py-1.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5">
+        <span className="text-xs font-bold text-orange-700 shrink-0">{headline}</span>
+        <span className="hidden sm:inline text-orange-300">|</span>
+        <span className="text-xs text-stone-700 leading-snug">{detail}</span>
       </div>
     </section>
   );
