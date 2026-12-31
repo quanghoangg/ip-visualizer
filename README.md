@@ -5,20 +5,23 @@ Interactive, bilingual (**VI / EN**) hardware IP visualizer running 100% client-
 - **Live Demo:** https://quanghoangg.github.io/ip-visualizer/
 - **Repository:** https://github.com/quanghoangg/ip-visualizer
 
-## Features (UART IP — Ready)
+## Live Hardware IPs (5 Ready)
 
-1. **STM32 / CMSIS-style C Register Struct (`UART_TypeDef`):**
-   - Complete register map at base `0x40011000UL`: `SR` (`+0x00`), `DR` (`+0x04`, dual physical `TDR`/`RDR`), `BRR` (`+0x08`, Q12.4 fractional divider), `CR1` (`+0x0C`), `CR2` (`+0x10`).
-   - Live bit-by-bit inspection highlighting every bit change (`0 → 1`, `1 → 0`) and error flags (`ORE`, `FE`, `PE`) directly synced with the timeline slider.
-2. **Interactive Internal RTL Block Diagram (`uart_top.sv`):**
-   - Animated signal flow across `CPU/APB Master` → `uart_regs` ↔ `baud_gen` (16×) → `uart_tx` (Shift Register + FSM) → Serial Loopback → `2-FF Sync` → `uart_rx` (16× Mid-Bit Oversampler + RX Shift Register) → `irq_o`.
-   - Click any block to inspect its full **input/output port specs** and jump straight to its SystemVerilog source file.
-3. **Timeline Scrubber & Synchronized Waveform:**
-   - Scrub freely tick-by-tick (`1/16 bit`) or step `±1 bit`, click milestone chips, or drag directly on the logic analyzer waveform (`tx_o`, `rx_i`, `rx_sync_q[1]`, `SR.TXE`, `SR.TC`, `SR.RXNE`, `irq_o`).
-4. **SystemVerilog (`.sv`), C Driver & Event Trace:**
-   - 5 SystemVerilog modules (`uart_top.sv`, `uart_regs.sv`, `baud_gen.sv`, `uart_tx.sv`, `uart_rx.sv`) plus bare-metal C code, auto-highlighting the exact lines executing at the current tick.
-5. **Configurable Frames & Fault Injection:**
-   - Test arbitrary bytes, frames (`8N1`, `8E1`, `8O1`, `7E2`), baudrates (`9600`–`115200` with live `BRR` calculation), and fault scenarios (**Parity Noise → `PE`**, **Baud Drift → `FE`**, **Overrun → `ORE`**).
+Every IP module provides an STM32/CMSIS-style C register struct & bitfield inspector, animated internal RTL block diagram (with Spotlight, moving wire tokens, live register-delta callouts, and collapsible Port Inspector), click-to-seek WaveDrom-style waveform, 5 SystemVerilog (`.sv`) modules + bare-metal C driver with tick-synced line highlights, event log, and **Single / Split** layout modes.
+
+| IP | Base Address | Bus | Key Features & Faults |
+| --- | --- | --- | --- |
+| **UART** | `0x40011000UL` | APB | `SR`/`DR` (`TDR`/`RDR`)/`BRR` (Q12.4 fractional 16× baud)/`CR1`/`CR2`, `8N1`/`8E1`/`8O1`/`7E2`, 2-FF sync & mid-bit oversampler, `PE` / `FE` / `ORE` faults |
+| **SPI** | `0x40013000UL` | APB | `CR1`/`CR2`/`SR`/`DR`, Mode 0–3 (`CPOL`/`CPHA`), prescaler `BR` (`/2..256`), 8/16-bit `MSB`/`LSB` full-duplex `MOSI`/`MISO`, `NSS`, `OVR` & `MODF` faults |
+| **I2C** | `0x40005400UL` | APB | `CR1`/`CR2`/`OAR1`/`DR`/`SR1`/`SR2`/`CCR`, open-drain `SDA`/`SCL` with pull-ups, `START`/`STOP`, 7-bit addr + `R/W`, Sm (`100k`) / Fm (`400k`), `NACK` (`AF`), `ARLO` & clock stretching |
+| **Timer/PWM** | `0x40000000UL` | APB | `CR1`/`DIER`/`SR`/`CCMR1`/`CCER`/`CNT`/`PSC`/`ARR`/`CCR1`, `PSC` divider (`ck_cnt`), Up/Down/Center (`CMS=11`), PWM Mode 1/2, Input Capture & Overcapture (`CC1OF`) |
+| **DMA** | `0x40020000UL` | AHB | `ISR`/`IFCR`/`CCR1`/`CNDTR1`/`CPAR1`/`CMAR1`, CPU-offloaded `M2P`/`P2M`/`M2M`, 4-entry FIFO, 8/16/32-bit `MINC`/`PINC`, `HTIF1`/`TCIF1`, Circular reload & AHB error abort (`TEIF1`) |
+
+## Shared Platform Experience
+
+- **Bilingual UI (VI / EN):** Toggle seamlessly in the top header; standard hardware/RTL terms remain in English.
+- **Single & Split Layouts:** Switch between stacked single-column view and side-by-side split view (`lg:grid-cols-2`) with a sticky 3-tab right panel (**Registers & Struct**, **Code (`.sv` / C)**, **Events**). Persisted in `localStorage`.
+- **Synchronized Timeline Controls:** Play/pause (`Space`), step `±1 tick` (`←`/`→`), skip by IP-specific unit (`Shift+←`/`→` — bit, SCL clock, counter cycle, or DMA beat via optional `stepLabel` / `stepTooltip` props), playback speed (`0.1×`–`4×`), milestone chips, and click-to-seek waveforms.
 
 ## Local Development
 
@@ -30,17 +33,46 @@ npm run test       # Run Vitest simulation tests
 npm run build      # Build static site into dist/
 ```
 
-## Multi-IP Roadmap & Adding a New Peripheral
+## Multi-IP Architecture
 
-The app separates shared platform chrome (`src/platform/`) from IP modules (`src/ips/`). To add `SPI`, `I2C`, `Timer/PWM`, or `DMA`, create `src/ips/<id>/`:
+The codebase cleanly separates shared platform UI/types (`src/platform/`) from self-contained IP modules (`src/ips/`):
+
+```text
+src/
+├── App.tsx                        # Active IP switcher & layout state
+├── platform/
+│   ├── i18n.ts                    # Bilingual helper (tr) & shared labels
+│   ├── types.ts                   # Shared RegisterDef, PortDef, IpModuleMeta, SimEvent
+│   └── components/
+│       ├── PlatformShell.tsx      # Header, IP selector, VI/EN & Single/Split toggles
+│       └── TimelineControls.tsx   # Scrubber, milestones, narration, optional stepLabel
+└── ips/
+    ├── registry.ts                # Metadata & ready status for all 5 IPs
+    ├── uart/                      # registers.ts, ports.ts, hdl.ts, simulator.ts, UI + tests
+    ├── spi/
+    ├── i2c/
+    ├── timer/
+    └── dma/
+```
+
+### Adding Another Peripheral
+
+Create `src/ips/<id>/` following the standard module layout:
 
 ```text
 src/ips/<id>/
-  ├── registers.ts       # C struct & bitfield metadata
-  ├── ports.ts           # Internal block & port specs
-  ├── hdl.ts             # SystemVerilog (.sv) + C driver code
-  ├── simulator.ts       # Deterministic tick-accurate engine
-  └── <Id>Visualizer.tsx # UI composing shared TimelineControls
+├── registers.ts            # C struct & bitfield metadata
+├── ports.ts                # Internal block & port specs
+├── hdl.ts                  # SystemVerilog (.sv) modules + C driver + findLineRange
+├── simulator.ts            # Deterministic tick-accurate engine
+├── <Id>ConfigBar.tsx       # Compact configuration toolbar
+├── <Id>RegisterPanel.tsx   # C struct + bitfield inspector
+├── <Id>RtlDiagram.tsx      # Animated SVG RTL block diagram + Port Inspector
+├── <Id>Waveform.tsx        # Click-to-seek WaveDrom-style SVG waveform
+├── <Id>CodePanel.tsx       # .sv / C / Events viewer
+├── <Id>Visualizer.tsx      # Exports <Id>Visualizer({ locale, layoutMode })
+└── __tests__/
+    └── simulator.test.ts   # Protocol & highlight line-bound unit tests
 ```
 
 Then register the new module in `src/ips/registry.ts` and render it in `src/App.tsx`.

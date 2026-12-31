@@ -31,7 +31,7 @@ export interface PortDef {
   direction: 'input' | 'output';
   width: number;
   widthLabel: string;
-  group: 'apb' | 'clk' | 'serial' | 'irq' | 'internal';
+  group: 'apb' | 'ahb' | 'clk' | 'serial' | 'timer' | 'irq' | 'internal';
   description: BiText;
 }
 

@@ -26,6 +26,8 @@ interface TimelineControlsProps {
   onReset: () => void;
   onChangeSpeed: (speed: number) => void;
   onStepBit: (deltaBits: number) => void;
+  stepLabel?: string;
+  stepTooltip?: { minus: string; plus: string };
 }
 
 const SPEED_OPTIONS = [0.1, 0.25, 0.5, 1, 2, 4];
@@ -54,6 +56,8 @@ export function TimelineControls({
   onReset,
   onChangeSpeed,
   onStepBit,
+  stepLabel = '1b',
+  stepTooltip = { minus: '-1 bit (-16 ticks)', plus: '+1 bit (+16 ticks)' },
 }: TimelineControlsProps) {
   const maxTick = Math.max(1, totalTicks - 1);
   const progressPct = (tick / maxTick) * 100;
@@ -76,10 +80,10 @@ export function TimelineControls({
             type="button"
             onClick={() => onStepBit(-1)}
             className="rounded-lg border border-[#C9BFAE] bg-[#EBE5DC] px-2.5 py-1.5 text-xs font-mono font-semibold text-stone-700 hover:text-stone-950 hover:border-stone-400 transition flex items-center gap-0.5"
-            title="-1 bit (-16 ticks)"
+            title={stepTooltip.minus}
           >
             <SkipBack className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">1b</span>
+            <span className="hidden sm:inline">{stepLabel}</span>
           </button>
 
           <button
@@ -117,9 +121,9 @@ export function TimelineControls({
             type="button"
             onClick={() => onStepBit(1)}
             className="rounded-lg border border-[#C9BFAE] bg-[#EBE5DC] px-2.5 py-1.5 text-xs font-mono font-semibold text-stone-700 hover:text-stone-950 hover:border-stone-400 transition flex items-center gap-0.5"
-            title="+1 bit (+16 ticks)"
+            title={stepTooltip.plus}
           >
-            <span className="hidden sm:inline">1b</span>
+            <span className="hidden sm:inline">{stepLabel}</span>
             <SkipForward className="h-3.5 w-3.5" />
           </button>
 

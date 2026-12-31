@@ -4,6 +4,10 @@ import type { Locale } from './platform/i18n';
 import type { LayoutMode } from './platform/types';
 import { IP_REGISTRY } from './ips/registry';
 import { UartVisualizer } from './ips/uart/UartVisualizer';
+import { SpiVisualizer } from './ips/spi/SpiVisualizer';
+import { I2cVisualizer } from './ips/i2c/I2cVisualizer';
+import { TimerVisualizer } from './ips/timer/TimerVisualizer';
+import { DmaVisualizer } from './ips/dma/DmaVisualizer';
 
 const LAYOUT_STORAGE_KEY = 'ip-visualizer:layout-v2';
 
@@ -42,6 +46,10 @@ export function App() {
       onChangeLayoutMode={handleChangeLayoutMode}
     >
       {activeModuleId === 'uart' && <UartVisualizer locale={locale} layoutMode={layoutMode} />}
+      {activeModuleId === 'spi' && <SpiVisualizer locale={locale} layoutMode={layoutMode} />}
+      {activeModuleId === 'i2c' && <I2cVisualizer locale={locale} layoutMode={layoutMode} />}
+      {activeModuleId === 'timer' && <TimerVisualizer locale={locale} layoutMode={layoutMode} />}
+      {activeModuleId === 'dma' && <DmaVisualizer locale={locale} layoutMode={layoutMode} />}
     </PlatformShell>
   );
 }
