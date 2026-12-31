@@ -28,7 +28,7 @@ interface TimelineControlsProps {
   onStepBit: (deltaBits: number) => void;
 }
 
-const SPEED_OPTIONS = [0.5, 1, 2, 4];
+const SPEED_OPTIONS = [0.1, 0.25, 0.5, 1, 2, 4];
 
 const EVENT_BADGE_COLORS: Record<SimEvent['category'], string> = {
   cpu: 'border-blue-500/40 bg-blue-500/10 text-blue-200 hover:bg-blue-500/20',

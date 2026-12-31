@@ -40,7 +40,7 @@ export function UartVisualizer({ locale }: UartVisualizerProps) {
   // Playback timer
   useEffect(() => {
     if (!isPlaying) return;
-    const intervalMs = Math.max(35, Math.round(140 / speed));
+    const intervalMs = Math.max(35, Math.round(240 / speed));
     const id = window.setInterval(() => {
       setTick((prev) => {
         if (prev >= maxTick) {
