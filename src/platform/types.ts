@@ -1,7 +1,7 @@
 import type { BiText } from './i18n';
 
 export type LayoutMode = 'single' | 'split';
-export type RegisterAccess = 'RO' | 'RW' | 'RC_W0';
+export type RegisterAccess = 'RO' | 'RW' | 'WO' | 'RC_W0' | 'RC_W1';
 
 export interface RegisterFieldDef {
   name: string;
@@ -31,7 +31,7 @@ export interface PortDef {
   direction: 'input' | 'output';
   width: number;
   widthLabel: string;
-  group: 'apb' | 'ahb' | 'clk' | 'serial' | 'timer' | 'irq' | 'internal';
+  group: 'apb' | 'ahb' | 'clk' | 'serial' | 'timer' | 'analog' | 'gpio' | 'flash' | 'irq' | 'internal';
   description: BiText;
 }
 

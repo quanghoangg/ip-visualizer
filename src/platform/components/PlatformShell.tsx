@@ -31,13 +31,13 @@ export function PlatformShell({
   return (
     <div className="min-h-screen flex flex-col bg-[#EAE4DA] text-stone-900">
       <header className="sticky top-0 z-40 border-b border-[#D2C8B8] bg-[#F3EFE8]/95 backdrop-blur-md">
-        <div className="mx-auto w-full max-w-[1920px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto w-full max-w-[1920px] px-4 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white shadow-sm shadow-orange-600/25">
               <Cpu className="h-5 w-5" />
             </div>
             <div className="leading-tight">
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <h1 className="text-base sm:text-lg font-bold tracking-tight text-stone-900">
                   {tr(PLATFORM_STRINGS.brandTitle, locale)}
                 </h1>
@@ -51,7 +51,7 @@ export function PlatformShell({
             </div>
           </div>
 
-          <nav className="flex items-center gap-1.5 overflow-x-auto py-0.5">
+          <nav className="flex flex-1 min-w-0 items-center justify-start xl:justify-center gap-1 overflow-x-auto py-0.5">
             {modules.map((mod) => {
               const isActive = mod.id === activeModuleId;
               const isReady = mod.status === 'ready';
@@ -66,7 +66,7 @@ export function PlatformShell({
                       setPlannedModal(mod);
                     }
                   }}
-                  className={`group flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition border whitespace-nowrap ${
+                  className={`group flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12.5px] font-medium transition border whitespace-nowrap ${
                     isActive
                       ? 'border-orange-500 bg-[#FDEBD6] text-orange-800 font-semibold shadow-xs'
                       : isReady
@@ -90,7 +90,7 @@ export function PlatformShell({
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {/* Layout switcher: Single column (default) vs Split 50/50 */}
             <div
               className="flex items-center rounded-lg border border-[#D2C8B8] bg-[#E5DFD4] p-0.5"
